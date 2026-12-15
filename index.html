@@ -823,6 +823,174 @@
     }
     .comment-submit:disabled { opacity: 0.65; cursor: progress; }
 
+    /* ---------- 게시판 탭 (유머저장소 / 창Say) ---------- */
+    .board-bar {
+      position: relative;
+      z-index: 3;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 4px 16px 0;
+    }
+    .board-bar-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .board-tabs {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 15px;
+      border: 1px solid rgba(163, 230, 53, 0.22);
+      background: linear-gradient(180deg, rgba(26, 18, 42, 0.86), rgba(15, 10, 26, 0.82));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .board-tabs::-webkit-scrollbar { display: none; }
+    .board-tab {
+      flex: 0 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .board-tab:hover { background: rgba(255, 255, 255, 0.06); color: #f3e9ff; }
+    .board-tab.active {
+      color: var(--accent-ink);
+      background: linear-gradient(135deg, #ecfccb 0%, #bef264 22%, #a3e635 62%, #84cc16 100%);
+      border-color: rgba(190, 242, 100, 0.7);
+      box-shadow: 0 8px 20px rgba(132, 204, 22, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .board-tab[data-board="changsay"].active {
+      color: #2a1a00;
+      background: linear-gradient(135deg, #fff7d6 0%, #fde68a 22%, #fbbf24 64%, #f59e0b 100%);
+      border-color: rgba(251, 191, 36, 0.72);
+      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .board-count {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: inherit;
+      min-width: 20px;
+      text-align: center;
+    }
+    .board-tab.active .board-count { background: rgba(13, 21, 5, 0.2); }
+    .admin-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 8px 14px;
+      white-space: nowrap;
+    }
+    .admin-btn.unlocked {
+      border-color: rgba(163, 230, 53, 0.62);
+      background: var(--accent-soft);
+      color: #eafbc6;
+      box-shadow: 0 0 18px rgba(163, 230, 53, 0.14);
+    }
+    .post-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .feed-bar { scroll-margin-top: 64px; }
+    .post-board {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      background: rgba(251, 191, 36, 0.13);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .board-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 18px;
+      border-radius: var(--radius);
+      border: 1px dashed rgba(251, 191, 36, 0.36);
+      background: linear-gradient(180deg, rgba(38, 26, 10, 0.55), rgba(20, 14, 32, 0.7));
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+    }
+    .board-empty .board-empty-emoji { font-size: 34px; line-height: 1; display: block; margin-bottom: 10px; }
+    .board-empty h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; color: #fde68a; }
+    .board-empty p { margin: 0 auto 14px; max-width: 340px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ---------- 상세 모달 관리 버튼 / PIN 입력 ---------- */
+    .detail-actions { display: flex; gap: 8px; margin: 12px 0 4px; }
+    .detail-actions .btn { padding: 7px 12px; font-size: 12.5px; }
+    .btn-danger { color: #fecaca; border-color: rgba(248, 113, 113, 0.34); background: rgba(248, 113, 113, 0.1); }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.18); border-color: rgba(248, 113, 113, 0.55); color: #fee2e2; }
+    .pin-modal { max-width: 380px; width: 100%; }
+    .pin-help { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .pin-input {
+      width: 100%;
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.34em;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(11, 7, 20, 0.82);
+      color: var(--ink);
+      outline: none;
+    }
+    .pin-input:focus { border-color: rgba(163, 230, 53, 0.65); box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.16); }
+    .pin-error { min-height: 18px; margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #fca5a5; }
+    .pin-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .pin-actions .btn { flex: 1 1 0; justify-content: center; min-height: 46px; }
+    .board-picker { display: flex; gap: 8px; }
+    .board-picker button {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border-2);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .board-picker button.active {
+      color: #eafbc6;
+      border-color: rgba(163, 230, 53, 0.55);
+      background: var(--accent-soft);
+    }
+    .board-picker button[data-board="changsay"].active {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.55);
+      background: var(--gold-soft);
+    }
+
     /* =========================================================
        모바일 최적화 (좁은 화면 = 엄지 손가락 기준)
        넓은 화면의 모습은 그대로 둔다.
@@ -1128,6 +1296,36 @@
       .comment-form-foot { align-items: flex-end; }
       .comment-submit { min-height: 46px; min-width: 104px; font-size: 15px; }
 
+      /* --- 게시판 탭 / 관리자 잠금 --- */
+      .board-bar {
+        position: sticky;
+        top: calc(51px + env(safe-area-inset-top));
+        z-index: 25;
+        padding: 6px 12px 8px;
+        background: linear-gradient(180deg, rgba(10, 7, 20, 0.94), rgba(10, 7, 20, 0.72));
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+      }
+      .board-bar-inner { gap: 6px; }
+      .board-tabs { padding: 4px; gap: 4px; border-radius: 13px; }
+      .board-tab {
+        min-height: 42px;
+        padding: 7px 4px;
+        font-size: 12px;
+        gap: 4px;
+        flex: 1 1 auto;
+      }
+      .board-count { font-size: 10px; padding: 1px 5px; min-width: 16px; }
+      .admin-btn {
+        width: 44px;
+        min-height: 42px;
+        padding: 0;
+        justify-content: center;
+        font-size: 16px;
+      }
+      .admin-btn .admin-label { display: none; }
+      .detail-actions .btn { min-height: 40px; font-size: 13px; }
+
       .only-mobile { display: inline; }
       .only-desktop { display: none; }
     }
@@ -1162,6 +1360,7 @@
       </div>
       <button class="icon-btn top-icon menu-toggle" id="menuToggle" type="button" aria-label="더보기 메뉴" aria-expanded="false">⋯</button>
       <div class="top-menu" id="topMenu" role="menu">
+        <button class="menu-item" id="menuAdmin" type="button" role="menuitem">🔒 관리자 잠금 해제</button>
         <button class="menu-item" id="menuExport" type="button" role="menuitem">⤓ 내보내기 (백업)</button>
         <button class="menu-item" id="menuImport" type="button" role="menuitem">⤒ 가져오기 (불러오기)</button>
       </div>
@@ -1173,10 +1372,29 @@
     <div class="hero-inner">
       <span class="hero-kicker">CHANGRAE'S STICKY POCKET</span>
       <h2 class="hero-title">창래의 끈적 주머니</h2>
-      <p class="hero-sub">짤·드립·꿀정보를 한곳에 모아두는 스크랩북. 저장한 내용은 이 브라우저에만 남아요.</p>
+      <p class="hero-sub">짤·드립·꿀정보를 모아두는 스크랩북. 게시판에 올린 글은 서버에 저장돼 다른 기기·다른 사람도 바로 볼 수 있어요.</p>
       <hr class="hero-rule" />
     </div>
   </section>
+
+  <div class="board-bar">
+    <div class="board-bar-inner">
+      <div class="board-tabs" id="boardTabs" role="tablist" aria-label="게시판 선택">
+        <button class="board-tab active" type="button" role="tab" aria-selected="true" data-board="all">
+          <span>전체</span><span class="board-count" data-count="all">0</span>
+        </button>
+        <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="humor">
+          <span>🗂️ 유머저장소</span><span class="board-count" data-count="humor">0</span>
+        </button>
+        <button class="board-tab" type="button" role="tab" aria-selected="false" data-board="changsay">
+          <span>🗣️ 창Say</span><span class="board-count" data-count="changsay">0</span>
+        </button>
+      </div>
+      <button class="btn admin-btn" id="adminBtn" type="button" aria-label="관리자 핀번호로 잠금 해제">
+        <span id="adminIcon">🔒</span><span class="admin-label" id="adminLabel">잠금</span>
+      </button>
+    </div>
+  </div>
 
   <main class="container">
     <aside class="sidebar">
@@ -1211,13 +1429,15 @@
       </div>
       <form id="createForm">
         <div class="field">
+          <label>게시판</label>
+          <div class="board-picker" id="fBoardPicker" role="group" aria-label="게시판 선택">
+            <button type="button" data-board="humor" class="active">🗂️ 유머저장소</button>
+            <button type="button" data-board="changsay">🗣️ 창Say</button>
+          </div>
+        </div>
+        <div class="field">
           <label for="fCat">카테고리</label>
-          <select id="fCat">
-            <option value="humor">😂 유머/밈</option>
-            <option value="info">📌 유용한 정보</option>
-            <option value="link">🔗 링크/레퍼런스</option>
-            <option value="quote">💬 짤/드립</option>
-          </select>
+          <select id="fCat"></select>
         </div>
         <div class="field">
           <label for="fTitle">제목</label>
@@ -1241,7 +1461,7 @@
           <label for="fTags">태그 (쉼표로 구분)</label>
           <input id="fTags" type="text" placeholder="예: 레전드, 공부, 꿀팁" />
         </div>
-        <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center; padding:11px;">내 브라우저에 저장하기</button>
+        <button class="btn btn-primary" type="submit" id="createSubmit" style="width:100%; justify-content:center; padding:11px;">게시판에 올리기</button>
       </form>
     </div>
   </div>
@@ -1251,11 +1471,34 @@
     <div class="modal" id="detailBody"></div>
   </div>
 
+  <!-- PIN (관리자) Modal -->
+  <div class="backdrop" id="pinModal">
+    <div class="modal pin-modal">
+      <div class="modal-head">
+        <h2>🔒 관리자 확인</h2>
+        <button class="icon-btn" id="closePin" type="button">✕</button>
+      </div>
+      <p class="pin-help">관리자 핀번호를 입력해 주세요.<br />이번 세션에서는 한 번만 입력하면 글 작성·수정·삭제를 할 수 있어요.</p>
+      <form id="pinForm">
+        <input class="pin-input" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" minlength="4" autocomplete="off" placeholder="••••" aria-label="관리자 핀번호" />
+        <p class="pin-error" id="pinError" role="alert"></p>
+        <div class="pin-actions">
+          <button class="btn" id="pinCancel" type="button">취소</button>
+          <button class="btn btn-primary" id="pinSubmit" type="submit">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const STORAGE_KEY = "jomin_humor_archive_v1";
     const DELETED_DEFAULTS_KEY = "jomin_humor_archive_deleted_defaults";
+    const REACTIONS_KEY = "jomin_humor_archive_reactions";
+    // 관리자 핀은 서버(RPC)에서만 검증한다. 브라우저에는 '이번 세션에서 입력한 값'만 잠시 둔다.
+    const PIN_KEY = "jomin_admin_pin";
+    const PIN_FIELD = "p_pin";
 
     // 익명 댓글: Supabase REST API (프론트엔드 공개용 publishable key · RLS로 select/insert만 허용)
     const SUPABASE_URL = "https://dbhyyqjoeetcwqfkbqsr.supabase.co";
@@ -1267,13 +1510,19 @@
     const COMMENT_NICK_KEY = "jomin_comment_nick";
     let commentCounts = {};   // post_id -> 댓글 수
     let detailPostId = null;  // 지금 열려 있는 상세 모달의 게시물 id
+    const BOARD_IDS = ["humor", "changsay"];
+    const BOARD_NAMES = { humor: "🗂️ 유머저장소", changsay: "🗣️ 창Say" };
     const CATEGORIES = [
-      { id: "all", label: "전체 보기" },
-      { id: "starred", label: "⭐ 즐겨찾기" },
-      { id: "humor", label: "😂 유머/밈" },
-      { id: "info", label: "📌 유용한 정보" },
-      { id: "link", label: "🔗 링크/레퍼런스" },
-      { id: "quote", label: "💬 짤/드립" },
+      { id: "all", label: "전체 보기", board: "all" },
+      { id: "starred", label: "⭐ 즐겨찾기", board: "all" },
+      { id: "humor", label: "😂 유머/밈", board: "humor" },
+      { id: "info", label: "📌 유용한 정보", board: "humor" },
+      { id: "link", label: "🔗 링크/레퍼런스", board: "humor" },
+      { id: "quote", label: "💬 짤/드립", board: "humor" },
+      { id: "changsay", label: "🗣️ 창Say", board: "changsay" },
+      { id: "notice", label: "📢 공지", board: "changsay" },
+      { id: "thought", label: "💭 생각", board: "changsay" },
+      { id: "chat", label: "💬 잡담", board: "changsay" },
     ];
 
     const DEFAULT_POSTS = [
@@ -1459,12 +1708,20 @@
       },
     ];
 
-    let posts = loadPosts();
+    let reactions = loadReactions();
+    let localPosts = [];          // localStorage에 남아 있는 내 글(예전 백업 포함)
+    let remoteRows = [];          // Supabase public.posts 원본 행(삭제된 tombstone 포함)
+    let remoteIds = new Set();    // DB에 살아있는 글 id
+    let deletedRemoteIds = new Set(); // DB에서 삭제된 글 id
+    let posts = [];               // 화면에 보이는 합성 목록
+    let activeBoard = "all";      // all | humor | changsay
     let activeCat = "all";
     let activeTag = "";
     let searchQuery = "";
     let sortBy = "newest";
     let tagsExpanded = false;
+    let editingId = null;         // 수정 중인 글 id (새 글쓰기면 null)
+    let editingIso = null;        // 수정 중인 글의 작성 시각(ISO)
 
     // 기본 글 중 사용자가 지운 글의 id를 기억해 두었다가 다시 살아나지 않게 한다.
     function getDeletedDefaultIds() {
@@ -1486,64 +1743,249 @@
       } catch {}
     }
 
-    // 이미 저장된 목록에 없는 '새' 기본 글(이번에 추가한 인기글 등)을 앞쪽에 병합한다.
-    // 사용자가 추가·수정한 기존 글과, 직접 지운 기본 글은 그대로 존중한다.
-    function mergeNewDefaults(saved, deleted) {
-      const have = new Set(saved.map((p) => p && p.id));
-      const missing = DEFAULT_POSTS.filter((p) => !have.has(p.id) && !deleted.has(p.id));
-      return missing.length ? [...missing, ...saved] : saved;
-    }
-
-    function loadPosts() {
-      const deleted = getDeletedDefaultIds();
-      const fallback = DEFAULT_POSTS.filter((p) => !deleted.has(p.id)).map((p) => ({ ...p }));
+    // ---------- 내 브라우저 저장소 + 게시판 DB 합치기 ----------
+    function loadReactions() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-          return fallback;
-        }
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return fallback;
-        const merged = mergeNewDefaults(parsed, deleted);
-        // 새 기본 글을 합친 결과를 저장해 둔다(공간이 모자라면 이번 표시만 유지).
-        if (merged !== parsed) {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          } catch {}
-        }
-        return merged;
+        const raw = localStorage.getItem(REACTIONS_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
       } catch {
-        return fallback;
+        return {};
       }
     }
 
-    const QUOTA_MESSAGE = "저장 공간이 가득 찼어요. 내보내기로 백업하거나 기존 항목을 정리해 주세요.";
-
-    function savePosts() {
+    function saveReactions() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        localStorage.setItem(REACTIONS_KEY, JSON.stringify(reactions));
+      } catch {}
+    }
+
+    // localStorage에는 '내가 만든 글·예전 백업'만 남긴다(게시판 글의 원본은 DB).
+    function loadLocalPosts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((p) => p && typeof p.id === "string") : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalPosts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localPosts));
         return true;
-      } catch (err) {
+      } catch {
+        toast("브라우저 저장 공간이 가득 찼어요. 내보내기로 백업해 주세요.");
         return false;
       }
     }
 
-    function snapshotPosts() {
-      return posts.map((p) => ({ ...p }));
+    function applyReaction(p) {
+      const r = reactions[p.id];
+      if (r && typeof r === "object") {
+        if (typeof r.likes === "number") p.likes = r.likes;
+        if (typeof r.starred === "boolean") p.starred = r.starred;
+      }
+      return p;
     }
 
-    // 변경 사항을 저장하고, 저장 공간이 모자라면 원래 상태로 되돌린다.
-    function commitPosts(apply, okMessage) {
-      const before = snapshotPosts();
-      apply();
-      if (savePosts()) {
-        if (okMessage) toast(okMessage);
-        return true;
+    function stampFromIso(iso) {
+      const d = new Date(iso);
+      if (!iso || isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // "2026-12-15 21:30" 표기를 ISO로 바꾼다(수정할 때 원래 작성 시각을 지키기 위해).
+    function stampToIso(stamp) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(stamp || ""));
+      if (!m) return null;
+      const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+      return isNaN(d.getTime()) ? null : d.toISOString();
+    }
+
+    function rowToPost(r) {
+      const board = r.board === "changsay" ? "changsay" : "humor";
+      return {
+        id: r.id,
+        board,
+        cat: r.cat || (board === "changsay" ? "changsay" : "humor"),
+        title: r.title || "",
+        body: r.body || "",
+        url: r.url || "",
+        img: r.image || "",
+        tags: Array.isArray(r.tags) ? r.tags : [],
+        likes: Number.isFinite(r.lol) ? r.lol : 0,
+        starred: !!r.fav,
+        createdAt: r.created_at ? stampFromIso(r.created_at) : "",
+        createdAtIso: r.created_at || "",
+      };
+    }
+
+    // 기본 글 + 내 브라우저 글 + DB 글을 한 목록으로 합친다.
+    // 우선순위: DB 글 > 내 브라우저 글 > 기본 글. 지워진 글(DB tombstone·내가 지운 기본 글)은 모두 숨긴다.
+    function compose() {
+      const hidden = new Set([...getDeletedDefaultIds(), ...deletedRemoteIds]);
+      const map = new Map();
+      for (const p of DEFAULT_POSTS) {
+        if (!hidden.has(p.id)) map.set(p.id, { ...p, board: p.board || "humor" });
       }
-      posts = before;
-      toast(QUOTA_MESSAGE);
-      return false;
+      for (const p of localPosts) {
+        if (!hidden.has(p.id)) map.set(p.id, { ...p, board: p.board || "humor" });
+      }
+      for (const r of remoteRows) {
+        if (r && !r.deleted_at && !hidden.has(r.id)) map.set(r.id, rowToPost(r));
+      }
+      posts = [...map.values()].map(applyReaction);
+      remoteIds = new Set(remoteRows.filter((r) => r && !r.deleted_at).map((r) => r.id));
+    }
+
+    function setRemoteRows(rows) {
+      remoteRows = Array.isArray(rows) ? rows : [];
+      deletedRemoteIds = new Set(remoteRows.filter((r) => r && r.deleted_at).map((r) => r.id));
+      compose();
+    }
+
+    async function fetchRemoteRows() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&order=created_at.desc`, {
+        headers: SUPABASE_HEADERS,
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error(`posts ${res.status}`);
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error("posts payload");
+      return rows;
+    }
+
+    // 게시판 글은 DB가 원본이다. 실패해도(오프라인 등) 기본 글·내 글은 그대로 보인다.
+    async function syncPosts(showError) {
+      try {
+        setRemoteRows(await fetchRemoteRows());
+        render();
+        return true;
+      } catch {
+        if (showError) toast("게시판을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+        return false;
+      }
+    }
+
+    // ---------- 관리자 PIN (글 작성·수정·삭제) ----------
+    // 핀번호는 소스에 두지 않는다. 입력값을 서버 RPC로 검증하고 이번 세션에만 기억한다.
+    function getPin() {
+      try {
+        return sessionStorage.getItem(PIN_KEY) || "";
+      } catch {
+        return "";
+      }
+    }
+    function setPin(pin) {
+      try {
+        sessionStorage.setItem(PIN_KEY, pin);
+      } catch {}
+    }
+    function clearPin() {
+      try {
+        sessionStorage.removeItem(PIN_KEY);
+      } catch {}
+    }
+
+    let pendingIntent = null;
+
+    function updateAdminUI() {
+      const unlocked = !!getPin();
+      const icon = document.getElementById("adminIcon");
+      const label = document.getElementById("adminLabel");
+      const btn = document.getElementById("adminBtn");
+      const menu = document.getElementById("menuAdmin");
+      if (icon) icon.textContent = unlocked ? "🔓" : "🔒";
+      if (label) label.textContent = unlocked ? "관리자" : "잠금";
+      if (btn) {
+        btn.classList.toggle("unlocked", unlocked);
+        btn.setAttribute("aria-label", unlocked ? "관리자 모드 잠그기" : "관리자 핀번호로 잠금 해제");
+        btn.title = unlocked ? "관리자 모드예요 (누르면 잠금)" : "핀번호를 넣으면 글 작성·수정·삭제를 할 수 있어요";
+      }
+      if (menu) menu.textContent = unlocked ? "🔓 관리자 잠그기" : "🔒 관리자 잠금 해제";
+    }
+
+    function openPinModal(onDone) {
+      if (typeof onDone === "function") pendingIntent = onDone;
+      const err = document.getElementById("pinError");
+      const input = document.getElementById("pinInput");
+      if (err) err.textContent = "";
+      if (input) input.value = "";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => input && input.focus(), 40);
+    }
+
+    function closePinModal(dropIntent) {
+      if (dropIntent) pendingIntent = null;
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    async function verifyPin(pin) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/verify_admin_pin`, {
+        method: "POST",
+        headers: { ...SUPABASE_HEADERS, "Content-Type": "application/json" },
+        body: JSON.stringify({ [PIN_FIELD]: pin }),
+      });
+      if (!res.ok) throw new Error(`verify ${res.status}`);
+      return (await res.json()) === true;
+    }
+
+    async function callRpc(name, payload) {
+      const pin = getPin();
+      if (!pin) {
+        const err = new Error("PIN_REQUIRED");
+        err.code = "INVALID_PIN";
+        throw err;
+      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers: { ...SUPABASE_HEADERS, "Content-Type": "application/json" },
+        body: JSON.stringify({ [PIN_FIELD]: pin, ...payload }),
+      });
+      let body = null;
+      try {
+        body = await res.json();
+      } catch {}
+      if (!res.ok) {
+        const err = new Error((body && body.message) || `요청 실패 (${res.status})`);
+        err.code = body && body.message === "INVALID_PIN" ? "INVALID_PIN" : "RPC_FAILED";
+        throw err;
+      }
+      return body;
+    }
+
+    // PIN이 없으면 핀 입력 모달을 띄우고, 있으면 바로 실행한다. PIN이 틀렸다는 응답이 오면 다시 묻는다.
+    function guardAdmin(perform) {
+      if (!getPin()) {
+        openPinModal(() => guardAdmin(perform));
+        return;
+      }
+      Promise.resolve()
+        .then(perform)
+        .catch((err) => {
+          if (err && err.code === "INVALID_PIN") {
+            clearPin();
+            updateAdminUI();
+            openPinModal(() => guardAdmin(perform));
+            document.getElementById("pinError").textContent = "핀번호가 맞지 않아요.";
+          } else {
+            const msg =
+              err && err.code === "RPC_FAILED"
+                ? "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."
+                : (err && err.message) || "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+            toast(msg);
+          }
+        });
+    }
+
+    function lockAdmin(silent) {
+      clearPin();
+      updateAdminUI();
+      if (!silent) toast("관리자 모드를 잠갔어요.");
     }
 
     function toast(msg) {
@@ -1558,22 +2000,53 @@
       return found ? found.label : id;
     }
 
-    function renderSidebar() {
-      const counts = {
-        all: posts.length,
-        starred: posts.filter((p) => p.starred).length,
-      };
-      for (const p of posts) counts[p.cat] = (counts[p.cat] || 0) + 1;
+    function boardOf(p) {
+      return p && p.board === "changsay" ? "changsay" : "humor";
+    }
 
-      document.getElementById("catList").innerHTML = CATEGORIES.map(
-        (c) => `
+    function scopedPosts() {
+      return activeBoard === "all" ? posts : posts.filter((p) => boardOf(p) === activeBoard);
+    }
+
+    // 게시판 탭(전체 / 유머저장소 / 창Say)과 옆의 글 수 배지
+    function renderBoardTabs() {
+      const counts = { all: posts.length, humor: 0, changsay: 0 };
+      for (const p of posts) {
+        const b = boardOf(p);
+        counts[b] = (counts[b] || 0) + 1;
+      }
+      document.querySelectorAll(".board-tab").forEach((tab) => {
+        const id = tab.dataset.board;
+        const on = id === activeBoard;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-selected", String(on));
+        const badge = tab.querySelector(".board-count");
+        if (badge) badge.textContent = String(counts[id] || 0);
+      });
+    }
+
+    function renderSidebar() {
+      const scoped = scopedPosts();
+      const cats = CATEGORIES.filter(
+        (c) => c.board === "all" || activeBoard === "all" || c.board === activeBoard
+      );
+      const counts = {
+        all: scoped.length,
+        starred: scoped.filter((p) => p.starred).length,
+      };
+      for (const p of scoped) counts[p.cat] = (counts[p.cat] || 0) + 1;
+
+      document.getElementById("catList").innerHTML = cats
+        .map(
+          (c) => `
           <button class="cat-btn ${activeCat === c.id ? "active" : ""}" data-cat="${c.id}" type="button">
             <span>${c.label}</span>
             <span class="count-pill">${counts[c.id] || 0}</span>
           </button>`
-      ).join("");
+        )
+        .join("");
 
-      const allTags = [...new Set(posts.flatMap((p) => p.tags || []))];
+      const allTags = [...new Set(scoped.flatMap((p) => p.tags || []))];
       const tagCloud = document.getElementById("tagCloud");
       tagCloud.classList.toggle("expanded", tagsExpanded);
       tagCloud.innerHTML = allTags.length
@@ -1594,6 +2067,7 @@
     function getFiltered() {
       const q = searchQuery.trim().toLowerCase();
       let list = posts.filter((p) => {
+        if (activeBoard !== "all" && boardOf(p) !== activeBoard) return false;
         if (activeCat === "starred" && !p.starred) return false;
         if (activeCat !== "all" && activeCat !== "starred" && p.cat !== activeCat) return false;
         if (activeTag && !(p.tags || []).includes(activeTag)) return false;
@@ -1752,12 +2226,36 @@
       }
     }
 
+    function catChipHtml(p) {
+      const catText = catLabel(p.cat);
+      if (boardOf(p) === "changsay") {
+        return `<span class="post-board">🗣️ 창Say</span>${
+          catText && catText !== "🗣️ 창Say" ? `<span class="post-cat">${catText}</span>` : ""
+        }`;
+      }
+      return `<span class="post-cat">${catText}</span>`;
+    }
+
     function renderFeed() {
       const list = getFiltered();
-      document.getElementById("resultSummary").textContent = `${list.length}개의 저장 항목`;
+      const scoped = scopedPosts();
+      const summaryEl = document.getElementById("resultSummary");
+      summaryEl.textContent =
+        activeBoard === "all" ? `${list.length}개의 글` : `${BOARD_NAMES[activeBoard]} · ${list.length}개`;
       const grid = document.getElementById("feedGrid");
       if (!list.length) {
-        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">조건에 맞는 글이 없어요. <span class="only-desktop">오른쪽 위 <strong>+ 새 글 저장</strong>으로</span><span class="only-mobile">오른쪽 아래 <strong>+</strong> 버튼으로</span> 채워보세요!</div>`;
+        // 창Say 탭이 텅 비었을 때: 독립 게시판처럼 안내하고 첫 글을 권한다.
+        if (activeBoard === "changsay" && !scoped.length && !searchQuery.trim() && !activeTag && activeCat === "all") {
+          grid.innerHTML = `
+            <div class="board-empty">
+              <span class="board-empty-emoji">🗣️</span>
+              <h3>아직 창Say가 비어 있어요</h3>
+              <p>창래의 생각·잡담·공지를 모아두는 공간이에요.<br />첫 이야기를 남기면 여기에 차곡차곡 쌓여요.</p>
+              <button class="btn btn-primary" type="button" data-new="changsay">✍️ 창Say에 첫 글 남기기</button>
+            </div>`;
+          return;
+        }
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">조건에 맞는 글이 없어요. <span class="only-desktop">오른쪽 위 <strong>+ 새 글 저장</strong>이나 </span><span class="only-mobile">오른쪽 아래 <strong>+</strong> 버튼이나 </span><strong>+</strong> 버튼으로 새 글을 남겨보세요!</div>`;
         return;
       }
       grid.innerHTML = list
@@ -1765,7 +2263,7 @@
           (p) => `
           <article class="post" data-id="${p.id}">
             <div class="post-head">
-              <span class="post-cat">${catLabel(p.cat)}</span>
+              <span class="post-head-left">${catChipHtml(p)}</span>
               <span>${p.createdAt || ""}</span>
             </div>
             <h3 class="post-title" data-open="${p.id}">${escapeHtml(p.title)}</h3>
@@ -1790,11 +2288,26 @@
     }
 
     function render() {
+      renderBoardTabs();
       renderSidebar();
       renderFeed();
     }
 
     // Events
+    document.getElementById("boardTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-board]");
+      if (!btn) return;
+      activeBoard = btn.dataset.board;
+      activeCat = "all";
+      activeTag = "";
+      render();
+      // 모바일에서는 탭을 누른 뒤 바뀐 피드가 바로 보이도록 이동한다.
+      if (window.innerWidth < 860) {
+        const bar = document.querySelector(".feed-bar");
+        if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
     document.getElementById("catList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-cat]");
       if (!btn) return;
@@ -1820,11 +2333,19 @@
     });
 
     document.getElementById("feedGrid").addEventListener("click", (e) => {
+      const newBtn = e.target.closest("[data-new]");
+      if (newBtn) {
+        openCreateFor(newBtn.dataset.new);
+        return;
+      }
       const likeBtn = e.target.closest("[data-like]");
       if (likeBtn) {
         const p = posts.find((x) => x.id === likeBtn.dataset.like);
         if (p) {
-          commitPosts(() => { p.likes = (p.likes || 0) + 1; });
+          const likes = (p.likes || 0) + 1;
+          reactions[p.id] = { ...(reactions[p.id] || {}), likes };
+          saveReactions();
+          p.likes = likes;
           render();
         }
         return;
@@ -1833,7 +2354,10 @@
       if (starBtn) {
         const p = posts.find((x) => x.id === starBtn.dataset.star);
         if (p) {
-          commitPosts(() => { p.starred = !p.starred; });
+          const starred = !p.starred;
+          reactions[p.id] = { ...(reactions[p.id] || {}), starred };
+          saveReactions();
+          p.starred = starred;
           render();
         }
         return;
@@ -1849,15 +2373,12 @@
       }
       const delBtn = e.target.closest("[data-del]");
       if (delBtn) {
-        if (confirm("이 항목을 삭제할까요?")) {
-          const delId = delBtn.dataset.del;
-          if (commitPosts(() => {
-            posts = posts.filter((x) => x.id !== delId);
-          }, "삭제했어요.")) {
-            rememberDeletedDefault(delId);
-          }
-          render();
-        }
+        const target = posts.find((x) => x.id === delBtn.dataset.del);
+        if (!target) return;
+        guardAdmin(async () => {
+          if (!confirm(`"${target.title}" 글을 삭제할까요?`)) return;
+          await doDeletePost(target);
+        });
         return;
       }
       const openEl = e.target.closest("[data-open]");
@@ -1871,7 +2392,7 @@
       const box = document.getElementById("detailBody");
       box.innerHTML = `
         <div class="modal-head">
-          <span class="post-cat">${catLabel(p.cat)}</span>
+          <span class="post-head-left">${catChipHtml(p)}</span>
           <button class="icon-btn" id="closeDetail" type="button">✕</button>
         </div>
         <h2 style="margin:0 0 8px; font-size:20px;">${escapeHtml(p.title)}</h2>
@@ -1880,6 +2401,10 @@
         <div style="white-space:pre-wrap; word-break:break-word; margin-bottom:12px;">${escapeHtml(p.body)}</div>
         ${p.url ? `<a class="post-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" style="margin-bottom:12px;">🔗 ${escapeHtml(p.url)}</a>` : ""}
         <div class="post-tags">${(p.tags || []).map((t) => `<span class="post-tag">#${escapeHtml(t)}</span>`).join("")}</div>
+        <div class="detail-actions">
+          <button class="btn" id="editPostBtn" type="button">✏️ 수정</button>
+          <button class="btn btn-danger" id="delPostBtn" type="button">🗑️ 삭제</button>
+        </div>
         <section class="comment-section" aria-label="댓글">
           <div class="comment-head">
             <h3>💬 댓글</h3>
@@ -1903,6 +2428,18 @@
       document.getElementById("closeDetail").onclick = () =>
         document.getElementById("detailModal").classList.remove("open");
 
+      // 수정·삭제는 관리자 핀을 한 번 통과해야 한다(이번 세션에서 이미 했다면 바로 진행).
+      document.getElementById("editPostBtn").onclick = () =>
+        guardAdmin(async () => {
+          closeDetailModal();
+          openEditModal(p);
+        });
+      document.getElementById("delPostBtn").onclick = () =>
+        guardAdmin(async () => {
+          if (!confirm(`"${p.title}" 글을 삭제할까요?`)) return;
+          await doDeletePost(p);
+        });
+
       // 댓글: 마지막에 쓴 닉네임을 기억해 두고, 이 글의 댓글을 불러온다.
       detailPostId = p.id;
       const nickEl = document.getElementById("commentNick");
@@ -1915,19 +2452,117 @@
       loadComments(p.id);
     }
 
-    function openCreate() {
+    // ---------- 글 작성 / 수정 모달 ----------
+    let editingImg = "";
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    function fillCatOptions(board, selected) {
+      const sel = document.getElementById("fCat");
+      const cats = CATEGORIES.filter((c) => c.board === board);
+      let html = cats.map((c) => `<option value="${c.id}">${c.label}</option>`).join("");
+      if (selected && !cats.some((c) => c.id === selected)) {
+        html += `<option value="${escapeHtml(selected)}">${escapeHtml(selected)}</option>`;
+      }
+      sel.innerHTML = html;
+      if (selected) sel.value = selected;
+    }
+
+    function setBoardPick(board, selectedCat) {
+      const b = board === "changsay" ? "changsay" : "humor";
+      document.querySelectorAll("#fBoardPicker button").forEach((btn) => {
+        const on = btn.dataset.board === b;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+      fillCatOptions(b, selectedCat || (b === "changsay" ? "changsay" : "humor"));
+    }
+
+    function openCreateModal(board) {
+      editingId = null;
+      editingIso = null;
+      editingImg = "";
+      document.getElementById("createForm").reset();
+      document.querySelector("#createModal .modal-head h2").textContent = "새 글 저장";
+      document.getElementById("createSubmit").textContent = "게시판에 올리기";
+      setBoardPick(board === "changsay" ? "changsay" : "humor", null);
+      document.getElementById("createModal").classList.add("open");
+      setTimeout(() => {
+        const el = document.getElementById("fTitle");
+        if (el && window.innerWidth >= 860) el.focus();
+      }, 40);
+    }
+
+    function openEditModal(p) {
+      editingId = p.id;
+      editingIso = p.createdAtIso || stampToIso(p.createdAt) || null;
+      editingImg = p.img || "";
+      const form = document.getElementById("createForm");
+      form.reset();
+      document.getElementById("fTitle").value = p.title || "";
+      document.getElementById("fBody").value = p.body || "";
+      document.getElementById("fUrl").value = p.url || "";
+      document.getElementById("fTags").value = (p.tags || []).join(", ");
+      document.getElementById("fImgUrl").value = /^https?:/i.test(p.img || "") ? p.img : "";
+      document.querySelector("#createModal .modal-head h2").textContent = "글 수정";
+      document.getElementById("createSubmit").textContent = "수정 저장";
+      setBoardPick(boardOf(p), p.cat);
       document.getElementById("createModal").classList.add("open");
     }
-    document.getElementById("newBtnTop").onclick = openCreate;
-    document.getElementById("newBtnFab").onclick = openCreate;
-    document.getElementById("closeCreate").onclick = () =>
-      document.getElementById("createModal").classList.remove("open");
 
-    [document.getElementById("createModal"), document.getElementById("detailModal")].forEach((m) => {
+    function closeCreateModal() {
+      document.getElementById("createModal").classList.remove("open");
+      editingId = null;
+      editingIso = null;
+      editingImg = "";
+    }
+
+    // 글쓰기·수정은 관리자 핀을 먼저 통과해야 모달이 열린다.
+    function openCreateFor(board) {
+      guardAdmin(async () => {
+        closeDetailModal();
+        openCreateModal(board || (activeBoard === "changsay" ? "changsay" : "humor"));
+      });
+    }
+
+    document.getElementById("newBtnTop").onclick = () => openCreateFor();
+    document.getElementById("newBtnFab").onclick = () => openCreateFor();
+    document.getElementById("closeCreate").onclick = closeCreateModal;
+
+    document.getElementById("fBoardPicker").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-board]");
+      if (!btn) return;
+      setBoardPick(btn.dataset.board, null);
+    });
+
+    [document.getElementById("createModal"), document.getElementById("detailModal"), document.getElementById("pinModal")].forEach((m) => {
       m.addEventListener("click", (e) => {
-        if (e.target === m) m.classList.remove("open");
+        if (e.target !== m) return;
+        if (m.id === "pinModal") closePinModal(true);
+        else if (m.id === "createModal") closeCreateModal();
+        else m.classList.remove("open");
       });
     });
+
+    // 삭제: DB에 올라간 글은 서버에서 tombstone 처리, 내 브라우저/기본 글은 이 브라우저에서만 숨긴다.
+    async function doDeletePost(p) {
+      if (remoteIds.has(p.id)) {
+        await callRpc("delete_post_with_pin", { p_id: p.id });
+        remoteRows = remoteRows.filter((r) => r.id !== p.id);
+        remoteIds.delete(p.id);
+        deletedRemoteIds.add(p.id);
+      } else {
+        localPosts = localPosts.filter((x) => x.id !== p.id);
+        saveLocalPosts();
+        rememberDeletedDefault(p.id);
+      }
+      compose();
+      render();
+      if (detailPostId === p.id) closeDetailModal();
+      toast("삭제했어요.");
+    }
 
     const IMG_MAX_SIDE = 1000;
     const IMG_QUALITY = 0.78;
@@ -2017,35 +2652,76 @@
           submitBtn.textContent = btnLabel;
         }
       }
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      const tags = document
-        .getElementById("fTags")
-        .value.split(",")
-        .map((s) => s.trim().replace(/^#/, ""))
-        .filter(Boolean);
+      if (!imgData) imgData = editingImg || ""; // 수정할 때는 기존 사진을 그대로 둔다
 
-      const newPost = {
-        id: "post-" + Date.now(),
+      const pick = document.querySelector("#fBoardPicker button.active");
+      const data = {
+        board: pick && pick.dataset.board === "changsay" ? "changsay" : "humor",
         cat: document.getElementById("fCat").value,
         title: document.getElementById("fTitle").value.trim(),
         body: document.getElementById("fBody").value.trim(),
         url: document.getElementById("fUrl").value.trim(),
         img: imgData,
-        tags,
-        likes: 0,
-        starred: false,
-        createdAt: stamp,
+        tags: document
+          .getElementById("fTags")
+          .value.split(",")
+          .map((s) => s.trim().replace(/^#/, ""))
+          .filter(Boolean),
+      };
+      if (!data.title) return toast("제목을 적어주세요.");
+      if (!data.cat) data.cat = data.board === "changsay" ? "changsay" : "humor";
+
+      // 저장은 DB(RPC)에 직접 한다. 입력한 내용은 실패해도 모달에 그대로 남는다.
+      guardAdmin(async () => {
+        await doSavePost(data);
+      });
+    });
+
+    // 게시판 글 저장(신규·수정). PIN은 callRpc가 세션에서 꺼내 함께 보낸다.
+    async function doSavePost(data) {
+      const wasEditing = !!editingId;
+      const existing = wasEditing ? posts.find((p) => p.id === editingId) : null;
+      const id = editingId || `post-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      const payload = {
+        p_id: id,
+        p_board: data.board,
+        p_cat: data.cat,
+        p_title: data.title,
+        p_body: data.body,
+        p_url: data.url || null,
+        p_image: data.img || null,
+        p_tags: data.tags,
+        p_fav: existing ? !!existing.starred : false,
+        p_created_at: wasEditing ? editingIso : null,
       };
 
-      // 저장에 실패하면 안내만 띄우고, 입력한 내용은 그대로 둔다.
-      if (!commitPosts(() => { posts.unshift(newPost); })) return;
-
-      form.reset();
-      document.getElementById("createModal").classList.remove("open");
-      render();
-      toast("내 브라우저에 저장했어요!");
-    });
+      const submitBtn = document.getElementById("createSubmit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "저장 중...";
+      try {
+        const row = await callRpc("upsert_post_with_pin", payload);
+        if (row && row.id) {
+          remoteRows = [row, ...remoteRows.filter((r) => r.id !== row.id)];
+          remoteIds.add(row.id);
+          deletedRemoteIds.delete(row.id);
+        } else {
+          await syncPosts(false);
+        }
+        compose();
+        // 올린 글이 지금 탭에서 바로 보이도록, 필요한 때만 게시판을 바꿔준다.
+        if (activeBoard !== "all" && activeBoard !== data.board) {
+          activeBoard = data.board;
+          activeCat = "all";
+          activeTag = "";
+        }
+        closeCreateModal();
+        render();
+        toast(wasEditing ? "수정해서 게시판에 반영했어요." : "게시판에 올렸어요!");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = wasEditing ? "수정 저장" : "게시판에 올리기";
+      }
+    }
 
     function doExport() {
       const blob = new Blob([JSON.stringify(posts, null, 2)], { type: "application/json" });
@@ -2064,8 +2740,11 @@
         const text = await file.text();
         const data = JSON.parse(text);
         if (Array.isArray(data)) {
-          commitPosts(() => { posts = data; }, "백업을 불러왔어요!");
+          localPosts = data.filter((p) => p && typeof p.id === "string");
+          saveLocalPosts();
+          compose();
           render();
+          toast("백업을 불러왔어요!");
         }
       } catch {
         toast("올바른 JSON 파일이 아니에요.");
@@ -2118,8 +2797,75 @@
       renderSidebar();
     });
 
+    // ---- 관리자 잠금(PIN) ----
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      if (getPin()) {
+        lockAdmin();
+        return;
+      }
+      pendingIntent = null;
+      openPinModal();
+    });
+    document.getElementById("menuAdmin").addEventListener("click", () => {
+      setMenuOpen(false);
+      document.getElementById("adminBtn").click();
+    });
+
+    document.getElementById("pinInput").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 8);
+    });
+
+    document.getElementById("pinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("pinInput");
+      const errEl = document.getElementById("pinError");
+      const btn = document.getElementById("pinSubmit");
+      const pin = input.value.trim();
+      if (!/^\d{4,8}$/.test(pin)) {
+        errEl.textContent = "숫자 4~8자리로 입력해 주세요.";
+        input.focus();
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "확인 중...";
+      try {
+        const ok = await verifyPin(pin);
+        if (!ok) {
+          errEl.textContent = "핀번호가 맞지 않아요.";
+          input.value = "";
+          input.focus();
+          return;
+        }
+        setPin(pin);
+        updateAdminUI();
+        const run = pendingIntent;
+        pendingIntent = null;
+        closePinModal();
+        toast("관리자 모드로 풀렸어요.");
+        if (run) run();
+      } catch {
+        errEl.textContent = "확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+    document.getElementById("closePin").onclick = () => closePinModal(true);
+    document.getElementById("pinCancel").onclick = () => closePinModal(true);
+
+    // ---- 시작 ----
+    localPosts = loadLocalPosts();
+    compose();
     render();
+    updateAdminUI();
+    syncPosts(false);
     loadCommentCounts();
+
+    // 다른 기기에서 올린 글도 돌아오면 바로 보이게 한다.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncPosts(false);
+    });
   </script>
 </body>
 </html>
