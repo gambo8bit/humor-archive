@@ -688,6 +688,141 @@
     }
     .toast.show { opacity: 1; }
 
+    /* ---------- 익명 댓글 (상세 모달 하단) ---------- */
+    .comment-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(163, 230, 53, 0.18);
+    }
+    .comment-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .comment-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #eafbc6;
+    }
+    .comment-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d9f99d, #a3e635);
+      color: #0d1505;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .comment-note {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-right: 2px;
+    }
+    .comment-item {
+      background: rgba(48, 34, 72, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 3px solid rgba(163, 230, 53, 0.55);
+      border-radius: 12px;
+      padding: 8px 11px;
+    }
+    .comment-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+    .comment-nick {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .comment-time { font-size: 11px; color: var(--muted); }
+    .comment-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #f2ecff;
+    }
+    .comment-empty {
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      background: rgba(20, 14, 32, 0.5);
+      border: 1px dashed rgba(163, 230, 53, 0.3);
+      border-radius: 12px;
+    }
+    .comment-form { display: flex; flex-direction: column; gap: 8px; }
+    .comment-form input,
+    .comment-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-2);
+      background: rgba(12, 8, 22, 0.68);
+      color: var(--ink);
+      font-size: 16px;
+      outline: none;
+    }
+    .comment-form input::placeholder,
+    .comment-form textarea::placeholder { color: #9a8db4; }
+    .comment-form input:focus,
+    .comment-form textarea:focus {
+      border-color: rgba(163, 230, 53, 0.6);
+      background: rgba(16, 11, 28, 0.86);
+      box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.14);
+    }
+    .comment-form textarea {
+      min-height: 64px;
+      max-height: 160px;
+      resize: vertical;
+    }
+    .comment-form-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .comment-hint {
+      margin: 0;
+      margin-right: auto;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .comment-submit {
+      min-height: 44px;
+      min-width: 92px;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .comment-submit:disabled { opacity: 0.65; cursor: progress; }
+
     /* =========================================================
        모바일 최적화 (좁은 화면 = 엄지 손가락 기준)
        넓은 화면의 모습은 그대로 둔다.
@@ -984,6 +1119,15 @@
       }
       .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
 
+      /* --- 댓글 --- */
+      .comment-section { margin-top: 14px; padding-top: 12px; }
+      .comment-note { display: none; }
+      .comment-list { max-height: 34vh; }
+      .comment-item { padding: 8px 10px; }
+      .comment-text { font-size: 13.5px; }
+      .comment-form-foot { align-items: flex-end; }
+      .comment-submit { min-height: 46px; min-width: 104px; font-size: 15px; }
+
       .only-mobile { display: inline; }
       .only-desktop { display: none; }
     }
@@ -1112,6 +1256,17 @@
   <script>
     const STORAGE_KEY = "jomin_humor_archive_v1";
     const DELETED_DEFAULTS_KEY = "jomin_humor_archive_deleted_defaults";
+
+    // 익명 댓글: Supabase REST API (프론트엔드 공개용 publishable key · RLS로 select/insert만 허용)
+    const SUPABASE_URL = "https://dbhyyqjoeetcwqfkbqsr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_4e0V_kPsf7f3O3MKIMbcTA_kM9V-KA_";
+    const SUPABASE_HEADERS = {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+    };
+    const COMMENT_NICK_KEY = "jomin_comment_nick";
+    let commentCounts = {};   // post_id -> 댓글 수
+    let detailPostId = null;  // 지금 열려 있는 상세 모달의 게시물 id
     const CATEGORIES = [
       { id: "all", label: "전체 보기" },
       { id: "starred", label: "⭐ 즐겨찾기" },
@@ -1462,6 +1617,141 @@
         .replace(/"/g, "&quot;");
     }
 
+    // ---------- 익명 댓글 ----------
+    function formatCommentTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      const now = new Date();
+      const date =
+        d.getFullYear() === now.getFullYear()
+          ? `${d.getMonth() + 1}월 ${d.getDate()}일`
+          : `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+      return `${date} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function commentItemHtml(c) {
+      return `<div class="comment-item">
+        <div class="comment-meta">
+          <span class="comment-nick">${escapeHtml(c.nickname || "익명")}</span>
+          <span class="comment-time">${formatCommentTime(c.created_at)}</span>
+        </div>
+        <p class="comment-text">${escapeHtml(c.content || "")}</p>
+      </div>`;
+    }
+
+    function setCommentCountBadge(n) {
+      const badge = document.getElementById("commentCount");
+      if (badge) badge.textContent = String(n);
+    }
+
+    async function fetchComments(postId) {
+      const url =
+        `${SUPABASE_URL}/rest/v1/comments?select=id,nickname,content,created_at` +
+        `&post_id=eq.${encodeURIComponent(postId)}&order=created_at.asc`;
+      const res = await fetch(url, { headers: SUPABASE_HEADERS });
+      if (!res.ok) throw new Error(`comments ${res.status}`);
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error("comments payload");
+      return rows;
+    }
+
+    async function loadComments(postId) {
+      const list = document.getElementById("commentList");
+      if (!list) return;
+      try {
+        const rows = await fetchComments(postId);
+        if (detailPostId !== postId) return; // 그사이 다른 글을 열었다면 버린다
+        setCommentCountBadge(rows.length);
+        list.innerHTML = rows.length
+          ? rows.map(commentItemHtml).join("")
+          : `<div class="comment-empty">아직 댓글이 없어요. 첫 댓글을 남겨보세요!</div>`;
+        commentCounts[postId] = rows.length;
+        renderFeed();
+      } catch {
+        if (detailPostId !== postId) return;
+        list.innerHTML = `<div class="comment-empty">댓글을 불러오지 못했어요.<br />잠시 뒤 다시 열어 보세요.</div>`;
+      }
+    }
+
+    // 카드에 댓글 수를 띄우기 위해 전체 댓글 수를 한 번에 가져온다(실패해도 본 기능은 그대로)
+    async function loadCommentCounts() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/comments?select=post_id`, {
+          headers: SUPABASE_HEADERS,
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+        const counts = {};
+        for (const row of rows) {
+          const id = row && row.post_id;
+          if (typeof id === "string") counts[id] = (counts[id] || 0) + 1;
+        }
+        commentCounts = counts;
+        renderFeed();
+      } catch {
+        /* 네트워크 오류는 무시: 댓글 수 없이 스크랩북은 정상 동작 */
+      }
+    }
+
+    async function submitComment(e, postId) {
+      e.preventDefault();
+      const nickEl = document.getElementById("commentNick");
+      const contentEl = document.getElementById("commentContent");
+      const btn = document.getElementById("commentSubmit");
+      if (!nickEl || !contentEl || !btn) return;
+
+      const nickname = nickEl.value.trim().replace(/\s+/g, " ");
+      const content = contentEl.value.trim();
+      if (!nickname) return toast("닉네임을 1~24자로 적어주세요.");
+      if (nickname.length > 24) return toast("닉네임은 24자까지 가능해요.");
+      if (!content) return toast("댓글 내용을 적어주세요.");
+      if (content.length > 500) return toast("댓글은 500자까지 가능해요.");
+
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "등록 중...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/comments`, {
+          method: "POST",
+          headers: {
+            ...SUPABASE_HEADERS,
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+          },
+          body: JSON.stringify({ post_id: postId, nickname, content }),
+        });
+        if (!res.ok) throw new Error(`insert ${res.status}`);
+        const rows = await res.json();
+        const saved = Array.isArray(rows) && rows[0] ? rows[0] : { nickname, content, created_at: new Date().toISOString() };
+
+        try {
+          localStorage.setItem(COMMENT_NICK_KEY, nickname);
+        } catch {}
+
+        if (detailPostId === postId) {
+          const list = document.getElementById("commentList");
+          if (list) {
+            const empty = list.querySelector(".comment-empty");
+            if (empty) empty.remove();
+            list.insertAdjacentHTML("beforeend", commentItemHtml(saved));
+            list.scrollTop = list.scrollHeight;
+          }
+          commentCounts[postId] = (commentCounts[postId] || 0) + 1;
+          setCommentCountBadge(commentCounts[postId]);
+        }
+        contentEl.value = "";
+        renderFeed();
+        toast("댓글을 남겼어요!");
+      } catch {
+        toast("댓글 등록에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }
+
     function renderFeed() {
       const list = getFiltered();
       document.getElementById("resultSummary").textContent = `${list.length}개의 저장 항목`;
@@ -1486,6 +1776,7 @@
             <div class="post-foot">
               <div>
                 <button class="icon-btn ${p.likes ? "liked" : ""}" data-like="${p.id}" type="button">ㅋㅋ ${p.likes || 0}</button>
+                <button class="icon-btn" data-open="${p.id}" type="button" aria-label="댓글 보기">💬 ${commentCounts[p.id] || 0}</button>
                 <button class="icon-btn ${p.starred ? "starred" : ""}" data-star="${p.id}" type="button">${p.starred ? "★" : "☆"}</button>
               </div>
               <div>
@@ -1589,10 +1880,39 @@
         <div style="white-space:pre-wrap; word-break:break-word; margin-bottom:12px;">${escapeHtml(p.body)}</div>
         ${p.url ? `<a class="post-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" style="margin-bottom:12px;">🔗 ${escapeHtml(p.url)}</a>` : ""}
         <div class="post-tags">${(p.tags || []).map((t) => `<span class="post-tag">#${escapeHtml(t)}</span>`).join("")}</div>
+        <section class="comment-section" aria-label="댓글">
+          <div class="comment-head">
+            <h3>💬 댓글</h3>
+            <span class="comment-count-badge" id="commentCount">${commentCounts[p.id] || 0}</span>
+            <span class="comment-note">로그인 없이 익명으로</span>
+          </div>
+          <div class="comment-list" id="commentList">
+            <div class="comment-empty">댓글을 불러오는 중...</div>
+          </div>
+          <form class="comment-form" id="commentForm">
+            <input id="commentNick" type="text" maxlength="24" placeholder="닉네임 (1~24자)" autocomplete="nickname" aria-label="닉네임" />
+            <textarea id="commentContent" maxlength="500" placeholder="댓글을 남겨보세요 (1~500자)" aria-label="댓글 내용"></textarea>
+            <div class="comment-form-foot">
+              <p class="comment-hint">익명으로 저장돼요 · 서로 기분 좋은 댓글로 부탁해요</p>
+              <button class="btn btn-primary comment-submit" id="commentSubmit" type="submit">등록</button>
+            </div>
+          </form>
+        </section>
       `;
       document.getElementById("detailModal").classList.add("open");
       document.getElementById("closeDetail").onclick = () =>
         document.getElementById("detailModal").classList.remove("open");
+
+      // 댓글: 마지막에 쓴 닉네임을 기억해 두고, 이 글의 댓글을 불러온다.
+      detailPostId = p.id;
+      const nickEl = document.getElementById("commentNick");
+      if (nickEl) {
+        try {
+          nickEl.value = localStorage.getItem(COMMENT_NICK_KEY) || "";
+        } catch {}
+      }
+      document.getElementById("commentForm").addEventListener("submit", (e) => submitComment(e, p.id));
+      loadComments(p.id);
     }
 
     function openCreate() {
@@ -1799,6 +2119,7 @@
     });
 
     render();
+    loadCommentCounts();
   </script>
 </body>
 </html>
