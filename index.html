@@ -101,8 +101,8 @@
       right: -5%;
       width: clamp(240px, 32vw, 460px);
       height: clamp(240px, 32vw, 460px);
-      opacity: 0.9;
-      filter: drop-shadow(0 22px 46px rgba(126, 200, 30, 0.24));
+      opacity: 0.92;
+      filter: drop-shadow(0 22px 46px rgba(126, 200, 30, 0.24)) saturate(1.18) brightness(1.04);
       animation: slimeSway 11s ease-in-out infinite;
     }
     .slime-edge {
@@ -117,8 +117,13 @@
       .slime-edge { display: none; }
     }
     @media (max-width: 719px) {
-      .slime-l { display: none; }
-      .slime-r { right: -14%; opacity: 0.72; }
+      .slime-l, .slime-r { display: none; }
+      .brand p { display: none; }
+      .topbar-inner { padding: 9px 14px; gap: 9px; }
+      .btn { padding: 7px 11px; font-size: 12.5px; }
+      .hero::before {
+        background: linear-gradient(180deg, rgba(8, 5, 16, 0.72) 0%, rgba(8, 5, 16, 0.45) 60%, rgba(8, 5, 16, 0.1) 100%);
+      }
     }
     @keyframes slimeSway {
       0%, 100% { transform: translate3d(0, -3px, 0); }
@@ -273,6 +278,22 @@
     .hero-inner {
       max-width: 1120px;
       margin: 0 auto;
+    }
+    .slime-hero {
+      display: none;
+      position: absolute;
+      top: -14px;
+      right: -12%;
+      width: min(64vw, 280px);
+      height: min(64vw, 280px);
+      z-index: -1;
+      background: url("assets/slime-drip.png") center top / 100% 100% no-repeat;
+      pointer-events: none;
+      opacity: 0.85;
+      filter: drop-shadow(0 14px 30px rgba(126, 200, 30, 0.24)) saturate(1.18);
+    }
+    @media (max-width: 719px) {
+      .slime-hero { display: block; }
     }
     .hero-kicker {
       display: inline-flex;
@@ -709,6 +730,7 @@
   </header>
 
   <section class="hero">
+    <div class="slime-hero" aria-hidden="true"></div>
     <div class="hero-inner">
       <span class="hero-kicker">MY HUMOR ARCHIVE</span>
       <h2 class="hero-title">유머 &amp; 자료 저장소</h2>
