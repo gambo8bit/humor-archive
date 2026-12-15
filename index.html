@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0714" />
   <meta name="description" content="짤·드립·꿀정보를 한곳에 모아두는 나만의 스크랩북" />
   <title>창래의 끈적 주머니</title>
@@ -108,9 +108,6 @@
     }
     @media (max-width: 719px) {
       .slime-l, .slime-r { display: none; }
-      .brand > div:not(.logo) { display: none; }
-      .search-box { flex: 1 1 150px; max-width: none; }
-      .topbar-inner { padding: 9px 13px; gap: 8px; }
       .btn { padding: 7px 11px; font-size: 12.5px; }
       .hero::before {
         background: linear-gradient(180deg, rgba(8, 5, 16, 0.72) 0%, rgba(8, 5, 16, 0.45) 60%, rgba(8, 5, 16, 0.1) 100%);
@@ -185,6 +182,9 @@
       color: var(--muted);
       letter-spacing: 0.01em;
     }
+    .brand-text { min-width: 0; }
+    /* 모바일 전용 조각들: 넓은 화면에서는 숨긴다 */
+    .topbar .search-toggle, .topbar .menu-toggle, .top-menu, .tag-toggle { display: none; }
     .search-box {
       flex: 1 1 220px;
       max-width: 340px;
@@ -273,24 +273,6 @@
     .slime-hero {
       display: none;
     }
-    @media (max-width: 719px) {
-      .slime-hero {
-        display: block;
-        position: absolute;
-        top: -4px;
-        left: -3%;
-        width: 106%;
-        height: 138px;
-        z-index: -1;
-        background: url("assets/slime-drip.png") center top / 100% 100% no-repeat;
-        pointer-events: none;
-        opacity: 0.94;
-        filter: drop-shadow(0 12px 26px rgba(126, 200, 30, 0.26)) saturate(1.2);
-        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.6) 84%, rgba(0, 0, 0, 0) 100%);
-        mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.6) 84%, rgba(0, 0, 0, 0) 100%);
-      }
-      .hero { padding-top: 132px; }
-    }
     .hero-kicker {
       display: inline-flex;
       align-items: center;
@@ -341,12 +323,13 @@
       margin: 0 auto;
       padding: 10px 16px 96px;
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 18px;
     }
+    .container > section { min-width: 0; }
     @media (min-width: 860px) {
       .container {
-        grid-template-columns: 232px 1fr;
+        grid-template-columns: 232px minmax(0, 1fr);
         align-items: start;
       }
       .sidebar {
@@ -461,7 +444,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
     @media (min-width: 600px) {
@@ -478,12 +461,15 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    .post:hover {
-      transform: translateY(-3px);
-      border-color: rgba(163, 230, 53, 0.45);
-      box-shadow: 0 18px 40px rgba(4, 2, 10, 0.58), 0 0 0 1px rgba(163, 230, 53, 0.2), 0 0 26px rgba(163, 230, 53, 0.13);
+    @media (hover: hover) and (pointer: fine) {
+      .post:hover {
+        transform: translateY(-3px);
+        border-color: rgba(163, 230, 53, 0.45);
+        box-shadow: 0 18px 40px rgba(4, 2, 10, 0.58), 0 0 0 1px rgba(163, 230, 53, 0.2), 0 0 26px rgba(163, 230, 53, 0.13);
+      }
     }
     .post-head {
       display: flex;
@@ -543,6 +529,14 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       font-weight: 600;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .only-mobile { display: none; }
+    .btn:focus-visible, .icon-btn:focus-visible, .cat-btn:focus-visible,
+    .tag-chip:focus-visible, .top-icon:focus-visible, .tag-toggle:focus-visible {
+      outline: 2px solid rgba(163, 230, 53, 0.8);
+      outline-offset: 2px;
     }
     .post-link:hover { background: rgba(251, 191, 36, 0.2); text-decoration: none; }
     .post-tags { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -693,6 +687,306 @@
       text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; }
+
+    /* =========================================================
+       모바일 최적화 (좁은 화면 = 엄지 손가락 기준)
+       넓은 화면의 모습은 그대로 둔다.
+       ========================================================= */
+    @media (max-width: 719px) {
+      /* --- 상단바: 로고+제목 한 줄, 검색은 필요할 때만 --- */
+      .topbar-inner {
+        padding: 5px 12px;
+        padding-top: calc(5px + env(safe-area-inset-top));
+        gap: 6px 8px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        flex: 1 1 auto;
+        gap: 8px;
+        min-width: 0;
+        margin-right: 0;
+        order: 0;
+      }
+      .brand h1 {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand p { display: none; }
+      .logo {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        font-size: 15px;
+      }
+      .topbar .search-toggle, .topbar .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        min-width: 0;
+        padding: 0;
+        border-radius: 11px;
+        border: 1px solid var(--border-2);
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+        flex: 0 0 auto;
+      }
+      .search-toggle[aria-expanded="true"],
+      .menu-toggle[aria-expanded="true"] {
+        background: var(--accent-soft);
+        border-color: rgba(163, 230, 53, 0.45);
+        color: #eafbc6;
+      }
+      .topbar .search-toggle { order: 1; }
+      .topbar .menu-toggle { order: 2; }
+      .top-actions { display: none; }
+      .search-box {
+        display: none;
+        flex: 0 0 100%;
+        max-width: none;
+        margin: 0;
+        order: 3;
+      }
+      .topbar.search-open .search-box { display: block; }
+      .search-box input {
+        padding: 10px 14px 10px 38px;
+        font-size: 16px;
+      }
+      .search-icon { left: 13px; font-size: 15px; }
+      .top-menu {
+        position: absolute;
+        top: calc(100% - 6px);
+        right: 10px;
+        z-index: 36;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 200px;
+        padding: 8px;
+        background: linear-gradient(170deg, rgba(32, 22, 50, 0.98), rgba(14, 9, 24, 0.99));
+        border: 1px solid rgba(163, 230, 53, 0.3);
+        border-radius: 14px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+      }
+      .top-menu.open { display: flex; }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+      }
+      .menu-item:hover, .menu-item:active { background: rgba(163, 230, 53, 0.14); }
+
+      /* --- 히어로: 슬라임은 비율 그대로, 높이는 화면에 맞춰 --- */
+      .hero {
+        --slime-h: clamp(104px, 33vw, 172px);
+        padding: calc(var(--slime-h) + 10px) 14px 10px;
+      }
+      .slime-hero {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: var(--slime-h);
+        z-index: -1;
+        background: url("assets/slime-drip.png") center top / 100% auto no-repeat;
+        pointer-events: none;
+        opacity: 0.9;
+        filter: drop-shadow(0 12px 26px rgba(126, 200, 30, 0.24)) saturate(1.15);
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.5) 76%, rgba(0, 0, 0, 0) 96%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.5) 76%, rgba(0, 0, 0, 0) 96%);
+      }
+      .hero-kicker { display: none; }
+      .hero-title {
+        margin: 0 0 7px;
+        font-size: 25px;
+        line-height: 1.12;
+      }
+      .hero-sub {
+        font-size: 12.5px;
+        line-height: 1.55;
+      }
+      .hero-rule { margin: 13px 0 0; }
+
+      /* --- 사이드바: 카테고리 1줄 스크롤 + 태그 1줄 접기 --- */
+      .container {
+        padding: 8px 12px calc(96px + env(safe-area-inset-bottom));
+        gap: 12px;
+      }
+      .sidebar-card {
+        padding: 9px 10px;
+        border-radius: 14px;
+      }
+      .cat-list {
+        gap: 4px;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+      }
+      .cat-list::-webkit-scrollbar { display: none; }
+      .cat-btn {
+        min-height: 40px;
+        padding: 8px 11px;
+        font-size: 13px;
+        border-radius: 9px;
+      }
+      .count-pill { font-size: 10.5px; padding: 1px 6px; }
+      .tag-cloud {
+        margin-top: 8px;
+        padding-top: 8px;
+        gap: 5px;
+      }
+      .tag-cloud:not(.expanded) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+      }
+      .tag-cloud:not(.expanded)::-webkit-scrollbar { display: none; }
+      .tag-cloud:not(.expanded) .tag-chip { flex: 0 0 auto; }
+      .tag-chip {
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+      }
+      .tag-toggle {
+        display: flex;
+        align-items: center;
+        margin: 4px 0 0 auto;
+        padding: 4px 2px;
+        border: 0;
+        background: none;
+        color: #cbbfe4;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .tag-toggle:active { color: #eafbc6; }
+
+      /* --- 피드 --- */
+      .feed-bar { margin-bottom: 10px; }
+      .feed-bar select { min-height: 36px; font-size: 13px; }
+      #resultSummary { font-size: 12.5px !important; }
+      .grid { gap: 10px; }
+      .post {
+        padding: 14px;
+        gap: 8px;
+        border-radius: 14px;
+      }
+      .post-head { font-size: 11.5px; }
+      .post-cat { font-size: 11px; padding: 3px 8px; }
+      .post-title { font-size: 15.5px; line-height: 1.4; }
+      .post-body { font-size: 13.5px; line-height: 1.6; -webkit-line-clamp: 5; }
+      .post-img { max-height: 240px; }
+      .post-link {
+        font-size: 12px;
+        line-height: 1.45;
+        padding: 8px 10px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+      .post-tags { gap: 4px; }
+      .post-tag { font-size: 11px; padding: 3px 7px; }
+      .post-foot {
+        padding-top: 6px;
+        gap: 4px;
+      }
+      .post-foot > div {
+        display: flex;
+        gap: 2px;
+        min-width: 0;
+      }
+      .icon-btn {
+        min-height: 40px;
+        min-width: 40px;
+        justify-content: center;
+        padding: 8px 9px;
+        font-size: 12.5px;
+      }
+
+      /* --- 모달: 아래에서 올라오는 시트 --- */
+      .backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal {
+        max-width: none;
+        max-height: 92dvh;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+        border-radius: 18px 18px 0 0;
+        border-bottom: 0;
+      }
+      .modal-head { margin-bottom: 10px; }
+      .modal-head h2 { font-size: 16px; }
+      .modal-head .icon-btn {
+        min-height: 40px;
+        min-width: 40px;
+        justify-content: center;
+      }
+      .field { margin-bottom: 10px; }
+      .field input, .field textarea, .field select {
+        font-size: 16px;
+        padding: 11px 12px;
+      }
+      .field textarea { min-height: 120px; }
+      .field input[type="file"] {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 6px 8px;
+      }
+      .field input[type="file"]::file-selector-button {
+        margin-right: 10px;
+        padding: 9px 12px;
+        border-radius: 9px;
+        border: 1px solid rgba(163, 230, 53, 0.4);
+        background: rgba(163, 230, 53, 0.16);
+        color: #eafbc6;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .modal .btn[type="submit"] { min-height: 48px; font-size: 15px; }
+      #detailBody h2 { font-size: 18px !important; }
+
+      /* --- 플로팅 버튼 / 토스트 --- */
+      .fab {
+        right: 16px;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        width: 58px;
+        height: 58px;
+        font-size: 27px;
+      }
+      .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+
+      .only-mobile { display: inline; }
+      .only-desktop { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -700,15 +994,16 @@
   <div class="slime slime-l" aria-hidden="true"></div>
   <div class="slime slime-r" aria-hidden="true"></div>
 
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <div class="logo">ㅋ</div>
-        <div>
+        <div class="brand-text">
           <h1>창래의 끈적 주머니</h1>
           <p>나만 보는 짤·드립·꿀정보 스크랩북</p>
         </div>
       </div>
+      <button class="icon-btn top-icon search-toggle" id="searchToggle" type="button" aria-label="검색 열기" aria-expanded="false">🔍</button>
       <div class="search-box">
         <span class="search-icon">🔍</span>
         <input id="searchInput" type="search" placeholder="제목, 내용, 태그 검색..." />
@@ -720,6 +1015,11 @@
           <input id="importInput" type="file" accept=".json" hidden />
         </label>
         <button class="btn btn-primary" id="newBtnTop" type="button">+ 새 글 저장</button>
+      </div>
+      <button class="icon-btn top-icon menu-toggle" id="menuToggle" type="button" aria-label="더보기 메뉴" aria-expanded="false">⋯</button>
+      <div class="top-menu" id="topMenu" role="menu">
+        <button class="menu-item" id="menuExport" type="button" role="menuitem">⤓ 내보내기 (백업)</button>
+        <button class="menu-item" id="menuImport" type="button" role="menuitem">⤒ 가져오기 (불러오기)</button>
       </div>
     </div>
   </header>
@@ -739,6 +1039,7 @@
       <div class="sidebar-card">
         <div class="cat-list" id="catList"></div>
         <div class="tag-cloud" id="tagCloud"></div>
+        <button class="tag-toggle" id="tagToggle" type="button" aria-expanded="false">태그 모두 보기</button>
       </div>
     </aside>
 
@@ -1008,6 +1309,7 @@
     let activeTag = "";
     let searchQuery = "";
     let sortBy = "newest";
+    let tagsExpanded = false;
 
     // 기본 글 중 사용자가 지운 글의 id를 기억해 두었다가 다시 살아나지 않게 한다.
     function getDeletedDefaultIds() {
@@ -1117,13 +1419,21 @@
       ).join("");
 
       const allTags = [...new Set(posts.flatMap((p) => p.tags || []))];
-      document.getElementById("tagCloud").innerHTML = allTags.length
+      const tagCloud = document.getElementById("tagCloud");
+      tagCloud.classList.toggle("expanded", tagsExpanded);
+      tagCloud.innerHTML = allTags.length
         ? allTags
             .map(
               (t) => `<button class="tag-chip ${activeTag === t ? "active" : ""}" data-tag="${t}" type="button">#${t}</button>`
             )
             .join("")
         : `<span style="font-size:12px;color:var(--muted)">태그가 아직 없어요</span>`;
+
+      // 태그가 많지 않으면 접기 버튼은 필요 없다.
+      const tagToggle = document.getElementById("tagToggle");
+      tagToggle.style.display = allTags.length > 6 ? "" : "none";
+      tagToggle.textContent = tagsExpanded ? "태그 접기" : `태그 ${allTags.length}개 모두 보기`;
+      tagToggle.setAttribute("aria-expanded", String(tagsExpanded));
     }
 
     function getFiltered() {
@@ -1157,7 +1467,7 @@
       document.getElementById("resultSummary").textContent = `${list.length}개의 저장 항목`;
       const grid = document.getElementById("feedGrid");
       if (!list.length) {
-        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">조건에 맞는 글이 없어요. 오른쪽 위 <strong>+ 새 글 저장</strong>으로 채워보세요!</div>`;
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">조건에 맞는 글이 없어요. <span class="only-desktop">오른쪽 위 <strong>+ 새 글 저장</strong>으로</span><span class="only-mobile">오른쪽 아래 <strong>+</strong> 버튼으로</span> 채워보세요!</div>`;
         return;
       }
       grid.innerHTML = list
@@ -1417,14 +1727,15 @@
       toast("내 브라우저에 저장했어요!");
     });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
+    function doExport() {
       const blob = new Blob([JSON.stringify(posts, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `humor-archive-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       toast("백업 파일을 내보냈어요.");
-    });
+    }
+    document.getElementById("exportBtn").addEventListener("click", doExport);
 
     document.getElementById("importInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
@@ -1440,6 +1751,51 @@
         toast("올바른 JSON 파일이 아니에요.");
       }
       e.target.value = "";
+    });
+
+    // ---- 모바일 UI: 검색 토글 / 더보기 메뉴 / 태그 펼치기 ----
+    const topbarEl = document.getElementById("topbar");
+    const searchToggleBtn = document.getElementById("searchToggle");
+    const searchInputEl = document.getElementById("searchInput");
+    const menuToggleBtn = document.getElementById("menuToggle");
+    const topMenuEl = document.getElementById("topMenu");
+
+    function setSearchOpen(open) {
+      topbarEl.classList.toggle("search-open", open);
+      searchToggleBtn.setAttribute("aria-expanded", String(open));
+      searchToggleBtn.setAttribute("aria-label", open ? "검색 닫기" : "검색 열기");
+      if (open) setTimeout(() => searchInputEl.focus(), 30);
+    }
+    searchToggleBtn.addEventListener("click", () =>
+      setSearchOpen(!topbarEl.classList.contains("search-open"))
+    );
+
+    function setMenuOpen(open) {
+      topMenuEl.classList.toggle("open", open);
+      menuToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+    menuToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMenuOpen(!topMenuEl.classList.contains("open"));
+    });
+    document.addEventListener("click", (e) => {
+      if (!topMenuEl.classList.contains("open")) return;
+      if (!topMenuEl.contains(e.target) && !menuToggleBtn.contains(e.target)) setMenuOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    });
+    document.getElementById("menuExport").addEventListener("click", () => {
+      setMenuOpen(false);
+      doExport();
+    });
+    document.getElementById("menuImport").addEventListener("click", () => {
+      setMenuOpen(false);
+      document.getElementById("importInput").click();
+    });
+    document.getElementById("tagToggle").addEventListener("click", () => {
+      tagsExpanded = !tagsExpanded;
+      renderSidebar();
     });
 
     render();
