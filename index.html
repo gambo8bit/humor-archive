@@ -46,6 +46,8 @@
       font-size: 15px;
       line-height: 1.5;
       overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
       -webkit-font-smoothing: antialiased;
     }
     a { color: var(--gold); text-decoration: none; }
@@ -91,7 +93,7 @@
       left: -7%;
       width: clamp(150px, 20vw, 300px);
       height: clamp(150px, 20vw, 300px);
-      opacity: 0.52;
+      opacity: 0.58;
       transform: scaleX(-1);
       filter: drop-shadow(0 18px 34px rgba(126, 200, 30, 0.20));
       animation: slimeSway 13s ease-in-out infinite;
@@ -101,8 +103,8 @@
       right: -5%;
       width: clamp(240px, 32vw, 460px);
       height: clamp(240px, 32vw, 460px);
-      opacity: 0.92;
-      filter: drop-shadow(0 22px 46px rgba(126, 200, 30, 0.24)) saturate(1.18) brightness(1.04);
+      opacity: 0.97;
+      filter: drop-shadow(0 22px 46px rgba(126, 200, 30, 0.26)) saturate(1.24) brightness(1.02);
       animation: slimeSway 11s ease-in-out infinite;
     }
     .slime-edge {
@@ -110,8 +112,8 @@
       top: 46vh;
       width: clamp(200px, 20vw, 300px);
       height: clamp(200px, 20vw, 300px);
-      opacity: 0.3;
-      filter: drop-shadow(0 18px 40px rgba(126, 200, 30, 0.18));
+      opacity: 0.36;
+      filter: drop-shadow(0 18px 40px rgba(126, 200, 30, 0.18)) saturate(1.2);
     }
     @media (max-width: 1023px) {
       .slime-edge { display: none; }
