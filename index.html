@@ -109,8 +109,9 @@
     }
     @media (max-width: 719px) {
       .slime-l, .slime-r { display: none; }
-      .brand p { display: none; }
-      .topbar-inner { padding: 9px 14px; gap: 9px; }
+      .brand > div:not(.logo) { display: none; }
+      .search-box { flex: 1 1 150px; max-width: none; }
+      .topbar-inner { padding: 9px 13px; gap: 8px; }
       .btn { padding: 7px 11px; font-size: 12.5px; }
       .hero::before {
         background: linear-gradient(180deg, rgba(8, 5, 16, 0.72) 0%, rgba(8, 5, 16, 0.45) 60%, rgba(8, 5, 16, 0.1) 100%);
