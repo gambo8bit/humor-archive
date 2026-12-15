@@ -34,8 +34,11 @@
     * { box-sizing: border-box; }
     html {
       background: #0a0714;
-      overflow-x: hidden;
+      overflow-x: clip;
       scroll-behavior: smooth;
+    }
+    @supports not (overflow: clip) {
+      html { overflow-x: hidden; }
     }
     body {
       margin: 0;
@@ -45,7 +48,7 @@
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 15px;
       line-height: 1.5;
-      overflow-x: hidden;
+      overflow-x: clip;
       word-break: keep-all;
       overflow-wrap: anywhere;
       -webkit-font-smoothing: antialiased;
