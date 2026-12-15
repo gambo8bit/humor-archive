@@ -810,6 +810,7 @@
 
   <script>
     const STORAGE_KEY = "jomin_humor_archive_v1";
+    const DELETED_DEFAULTS_KEY = "jomin_humor_archive_deleted_defaults";
     const CATEGORIES = [
       { id: "all", label: "전체 보기" },
       { id: "starred", label: "⭐ 즐겨찾기" },
@@ -856,6 +857,150 @@
         starred: true,
         createdAt: "2026-12-13 18:10",
       },
+      {
+        id: "hu-1436361",
+        cat: "humor",
+        title: "주식할 때 가장 무서운 상황",
+        body: "2천만 원이 몇 달 만에 3억이 됐다가, 4주 만에 다시 0원이 된 24세 청년.\n인터뷰에서 웃으면서 \"네, 다시 한번 도전해볼 겁니다\"라고 말한다.\n\n베스트 댓글: \"무난이요?\" / \"30배 올랐을 때 빼야지, 니 돈이 되는 거지 ㅋㅋㅋ 저때까지 안 뺐으면 그냥 2천만원 잃은 청년이잖아\"\n\n— 웃긴대학 추천 124 · 조회 6,484 (2026-12-15)",
+        url: "https://web.humoruniv.com/board/humor/read.html?table=pds&number=1436361",
+        img: "",
+        tags: ["웃긴대학", "주식", "레버리지", "도박"],
+        likes: 124,
+        starred: false,
+        createdAt: "2026-12-15 16:19",
+      },
+      {
+        id: "hu-1436360",
+        cat: "humor",
+        title: "요즘 90년생들 충격적인 사실",
+        body: "90년생은 2026년에 어느새 36살. 2000년이 '얼마 전' 같지만 벌써 26년 전이다.\n\n베스트 댓글: \"근데 저때 36살 별로 어린 나이 아니었음 ㅋㅋㅋ 대개 초중생 학부형들이라\" / \"1954년생이랑 같은 거리라는 게 제일 세다\" / \"2000년 하면 얼마 안 된 거 같지만 그게 벌써 26년 전이다\"\n\n— 웃긴대학 추천 138 · 조회 7,105 (2026-12-15)",
+        url: "https://web.humoruniv.com/board/humor/read.html?table=pds&number=1436360",
+        img: "",
+        tags: ["웃긴대학", "나이", "90년생", "세월"],
+        likes: 138,
+        starred: false,
+        createdAt: "2026-12-15 16:18",
+      },
+      {
+        id: "dog-739749862",
+        cat: "quote",
+        title: "돈까스 시식 한줄평 거부",
+        body: "돈까스 시식 자리에서 꼬마에게 '한 줄평'을 부탁했더니 돌아온 답은 \"다섯 줄은 먹어야겠다\".\n한 줄평이 순식간에 다섯 줄 먹방 예고가 됐다.\n\n베스트 댓글: \"1줄평: 5줄은 먹어야겠다\"(ㅋㅋ19) / \"돈까스 한줄 말고 다섯줄요!!\" / \"완벽한 한줄평이네\"\n\n— 개드립 추천 95 · 댓글 32 (2026-12-15)",
+        url: "https://www.dogdrip.net/739749862",
+        img: "",
+        tags: ["개드립", "먹방", "꼬마", "한줄평"],
+        likes: 95,
+        starred: false,
+        createdAt: "2026-12-15 15:40",
+      },
+      {
+        id: "ruli-77744918",
+        cat: "humor",
+        title: "지금 둠스데이로 정신나간 메가박스",
+        body: "영화 '둠스데이' 개봉에 메가박스가 상영 후 받을 수 있는 특전을 무려 11종이나 준비했다.\n\n베스트 댓글: \"최소 11주차까지는 하겠다는 의지임?\"(51) / \"굳즈팔이로 일어서겠다\"(26) / \"지점 갈라치기까지 하면서 배부할 거 같은데\"(39)\n\n— 루리웹 유머게시판 추천 66 · 조회 7,934 (2026-12-15)",
+        url: "https://bbs.ruliweb.com/community/board/300143/read/77744918",
+        img: "",
+        tags: ["루리웹", "영화", "메가박스", "특전"],
+        likes: 66,
+        starred: false,
+        createdAt: "2026-12-15 17:33",
+      },
+      {
+        id: "ruli-77744384",
+        cat: "humor",
+        title: "터미네이터 시리즈의 로우바둑이",
+        body: "\"2003년 당시엔 '개구리'라고 욕 먹었는데, 막상 23년 동안 이거보다 나은 터미네이터 영상물이 단 하나도 안 나왔다.\"\n\n베스트 댓글: \"우리가 터미네이터 프랜차이즈라 부르는 이 IP는 T3 정도는 무난하게 이긴다는 도전자들의 시체 위에 세워져 있다\"(26)\n\n— 루리웹 유머게시판 추천 62 · 조회 5,747 (2026-12-15)",
+        url: "https://bbs.ruliweb.com/community/board/300143/read/77744384",
+        img: "",
+        tags: ["루리웹", "영화", "터미네이터", "명작"],
+        likes: 62,
+        starred: false,
+        createdAt: "2026-12-15 16:54",
+      },
+      {
+        id: "ruli-77744978",
+        cat: "quote",
+        title: "우리 회사 대리님은 퇴사하고 싶을 때 모니터를 본다",
+        body: "대리님 노트북 배경화면에는 붉은 글씨로 이렇게 적혀 있다.\n\n\"돈을 벌어라\n너에겐\n먹여살릴\n고양이가 있다\"\n\n퇴사 충동이 올 때마다 모니터를 본다는 이유가 충분히 납득된다. (글쓴이 한 줄: 크흑..)\n\n— 루리웹 유머게시판, 2026-12-15 17:37 기준 추천 3 · 조회 160",
+        url: "https://bbs.ruliweb.com/community/board/300143/read/77744978",
+        img: "",
+        tags: ["루리웹", "직장", "고양이", "배경화면"],
+        likes: 3,
+        starred: false,
+        createdAt: "2026-12-15 17:37",
+      },
+      {
+        id: "ruli-77744578",
+        cat: "humor",
+        title: "평범한 생활이 가장 행복하다",
+        body: "만화 두 컷.\n\"평범한 생활이 가장 행복한 거라고\"\n\n\"3번 감옥에 갔다 온 지금은 알 수 있다.\"\n\n뻔한 위로 만화인 줄 알았는데 마지막 컷에서 시야가 넓어진다. 베스트 댓글: \"3번까지 가야 아는 거냐고\"(63) / \"늦잖아.. 깨닫는 타이밍..!!\"(32)\n\n— 루리웹 유머게시판 추천 58 · 조회 6,227 (2026-12-15)",
+        url: "https://bbs.ruliweb.com/community/board/300143/read/77744578",
+        img: "",
+        tags: ["루리웹", "만화", "팩폭", "자기계발"],
+        likes: 58,
+        starred: false,
+        createdAt: "2026-12-15 17:10",
+      },
+      {
+        id: "ruli-77744594",
+        cat: "quote",
+        title: "솔직히 30대 중반 넘기면 햄버거 세트 끊어야함",
+        body: "\"이런 글 올리면 유게이들이 '그냥 드세요 아저씨' 혹은 '콜라는 제로로 해라' 같은 댓글을 달아주며 걍 먹으라 해서, 난 오늘 집에 가는 길에 와퍼 세트를 먹을 대의 명분이 생기는 게 템플러 맞지!?\"\n\n건강 걱정 글을 올려 '먹어도 된다'는 허락을 받아내는 신종 자기합리화. 베스트 댓글: \"감튀 빼고 제로 콜라랑 먹어라..\" / \"감튀 빼고 어니언링. 음료는 제로\"\n\n— 루리웹 유머게시판 (2026-12-15 17:10)",
+        url: "https://bbs.ruliweb.com/community/board/300143/read/77744594",
+        img: "",
+        tags: ["루리웹", "햄버거", "다이어트", "자기합리화"],
+        likes: 4,
+        starred: false,
+        createdAt: "2026-12-15 17:11",
+      },
+      {
+        id: "dog-739777619",
+        cat: "humor",
+        title: "오늘자 회생 역대급 탕감 94%뜸 ㅋㅋ",
+        body: "코인 빚 2억 초반, 부양가족(어머니) 반영해 탕감률 94%. 2억 빌리고 1,200만 원만 갚는 조건에 법무법인도 놀랐다는 글.\n\n\"1억 빌려줬으면 600만 원만 3년 동안 받는다\" / \"돈 빌려준 은행권은 벙찔 듯\"\n댓글: \"와 이거야말로 진정한 레버리지네\" / \"결국 저런 은행 손실들은 여타 대출 고객들 금리에 녹아서 같이 부담하게 됨\"\n\n— 개드립 추천 109 · 댓글 121 (2026-12-15)",
+        url: "https://www.dogdrip.net/739777619",
+        img: "",
+        tags: ["개드립", "코인", "개인회생", "레버리지"],
+        likes: 109,
+        starred: false,
+        createdAt: "2026-12-15 17:20",
+      },
+      {
+        id: "dog-739735595",
+        cat: "quote",
+        title: "연애를 못하는 이유",
+        body: "\"연애를 못하는 이유\"라며 조상님 탓을 하는 글. 글쓴이 한 줄: \"조상님 제사 멈추기 전에 그만하십쇼\"\n\n베스트 댓글: \"조상님 혼신의 박스아웃\" / \"주변에 똥차만 꼬인다면 본인이 똥차가 아닐지요\" / \"제 연애 방어는 괜찮으니 주가방어나 좀 해주십쇼\" / \"조상님 시발 이러다 대가 끊긴다고!!!\"\n\n— 개드립 추천 89 · 댓글 46 (2026-12-15)",
+        url: "https://www.dogdrip.net/739735595",
+        img: "",
+        tags: ["개드립", "연애", "조상님", "솔로"],
+        likes: 89,
+        starred: false,
+        createdAt: "2026-12-15 15:00",
+      },
+      {
+        id: "ruli-77744382",
+        cat: "humor",
+        title: "상식을 뒤집은 돈까스김밥",
+        body: "김밥을 통째로 튀겨낸 \"돈까스김밥\" 사진 한 장. 맛 평가보다 이름 붙이기 싸움이 먼저 붙었다.\n\n\"김말이\" / \"이건 김밥 튀김 아님?\" / \"김밥까스\" / \"큰상어: 하지만 ㅈ나 맛있어보임\"\n\n— 루리웹 유머게시판 추천 47 · 조회 9,709 (2026-12-15)",
+        url: "https://bbs.ruliweb.com/community/board/300143/read/77744382",
+        img: "",
+        tags: ["루리웹", "돈까스", "김밥", "이름논쟁"],
+        likes: 47,
+        starred: false,
+        createdAt: "2026-12-15 16:53",
+      },
+      {
+        id: "dog-739548514",
+        cat: "humor",
+        title: "커피에 어묵을 넣지 말란 법이 있을까?",
+        body: "커피 프랜차이즈에서 어묵까지 파는 근황. 어묵 3,300원에 국물까지 나온다.\n\n베스트 댓글: \"3300원 합리적이네...\" / \"편의점 어묵이 3500원 정도인데 저거보다 양 적은 듯\" / \"1000원에 국물만 팔아줬으면 좋겠다..\" / \"이게 빽다방이 아니네\"\n\n— 개드립 추천 45 · 댓글 61 (2026-12-15)",
+        url: "https://www.dogdrip.net/739548514",
+        img: "",
+        tags: ["개드립", "카페", "어묵", "겨울"],
+        likes: 45,
+        starred: false,
+        createdAt: "2026-12-15 15:20",
+      },
     ];
 
     let posts = loadPosts();
@@ -864,16 +1009,55 @@
     let searchQuery = "";
     let sortBy = "newest";
 
+    // 기본 글 중 사용자가 지운 글의 id를 기억해 두었다가 다시 살아나지 않게 한다.
+    function getDeletedDefaultIds() {
+      try {
+        const raw = localStorage.getItem(DELETED_DEFAULTS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function rememberDeletedDefault(id) {
+      if (!DEFAULT_POSTS.some((p) => p.id === id)) return;
+      const deleted = getDeletedDefaultIds();
+      deleted.add(id);
+      try {
+        localStorage.setItem(DELETED_DEFAULTS_KEY, JSON.stringify([...deleted]));
+      } catch {}
+    }
+
+    // 이미 저장된 목록에 없는 '새' 기본 글(이번에 추가한 인기글 등)을 앞쪽에 병합한다.
+    // 사용자가 추가·수정한 기존 글과, 직접 지운 기본 글은 그대로 존중한다.
+    function mergeNewDefaults(saved, deleted) {
+      const have = new Set(saved.map((p) => p && p.id));
+      const missing = DEFAULT_POSTS.filter((p) => !have.has(p.id) && !deleted.has(p.id));
+      return missing.length ? [...missing, ...saved] : saved;
+    }
+
     function loadPosts() {
+      const deleted = getDeletedDefaultIds();
+      const fallback = DEFAULT_POSTS.filter((p) => !deleted.has(p.id)).map((p) => ({ ...p }));
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_POSTS));
-          return [...DEFAULT_POSTS];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+          return fallback;
         }
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return fallback;
+        const merged = mergeNewDefaults(parsed, deleted);
+        // 새 기본 글을 합친 결과를 저장해 둔다(공간이 모자라면 이번 표시만 유지).
+        if (merged !== parsed) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          } catch {}
+        }
+        return merged;
       } catch {
-        return [...DEFAULT_POSTS];
+        return fallback;
       }
     }
 
@@ -1066,9 +1250,11 @@
       if (delBtn) {
         if (confirm("이 항목을 삭제할까요?")) {
           const delId = delBtn.dataset.del;
-          commitPosts(() => {
+          if (commitPosts(() => {
             posts = posts.filter((x) => x.id !== delId);
-          }, "삭제했어요.");
+          }, "삭제했어요.")) {
+            rememberDeletedDefault(delId);
+          }
           render();
         }
         return;
