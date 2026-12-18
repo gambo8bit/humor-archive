@@ -1480,7 +1480,7 @@
               <button type="button" data-pos="bottom" aria-pressed="false">⬇️ 하단</button>
             </div>
           </div>
-          <p class="field-hint">큰 사진은 저장할 때 자동으로 줄여요(긴 변 800px·JPEG, PNG·WebP도 용량이 크면 JPEG로). GIF는 움직이는 그대로 원본이 들어갑니다(약 1MB 이하).</p>
+          <p class="field-hint">사진은 저장할 때 자동으로 줄여서 올려요(긴 변 1200px·JPEG, PNG·WebP도 JPEG로). GIF는 움직이는 그대로 원본이 들어갑니다(최대 5MB).</p>
         </div>
         <div class="field">
           <label for="fTags">태그 (쉼표로 구분)</label>
@@ -2652,149 +2652,156 @@
       toast("삭제했어요.");
     }
 
-    // 사진은 긴 변 800px 이하·JPEG로 통일해서 줄이고, data URL 길이도 상한 안에 확실히 들어오게 한다.
-    // (DB의 RPC가 큰 본문에서 statement timeout에 걸려 저장이 실패하는 것을 막기 위함)
-    const IMG_MAX_SIDE = 800;
-    const IMG_MAX_DATAURL = 900000;      // 약 660KB 원본 상당 — 저장이 2초 안팎으로 끝나는 크기
-    const IMG_GIF_MAX_DATAURL = 1500000; // GIF는 움직이는 그대로(약 1.1MB까지)
-    const IMG_SKIP_BYTES = 150 * 1024;
+    // 사진은 Supabase Storage(공개 버킷 post-images · 무료 1GB)에 올리고, 공개 URL만 DB(p_image)에 저장한다.
+    // 일반 사진은 긴 변 1200px·JPEG 품질 0.84로 브라우저에서 줄여 올리고, GIF는 애니메이션 유지를 위해 원본 그대로(최대 5MB) 올린다.
+    const IMG_BUCKET = "post-images";
+    const IMG_MAX_SIDE = 1200;
+    const IMG_JPEG_QUALITY = 0.84;
+    const IMG_GIF_MAX_BYTES = 5 * 1024 * 1024; // GIF 최대 5MB
+    const IMG_MAX_BYTES = 6 * 1024 * 1024;     // 버킷 상한 6MB
 
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        if (!file) return reject(new Error("READ_FAILED"));
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("READ_FAILED"));
-        reader.onabort = () => reject(new Error("READ_FAILED"));
-        reader.readAsDataURL(file);
-      });
+    function imageError(code, message) {
+      const err = new Error(message || code);
+      err.code = code;
+      return err;
     }
 
-    function loadImageFromDataUrl(dataUrl) {
+    function loadImageFromUrl(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error("image load failed"));
-        img.src = dataUrl;
+        img.src = url;
       });
     }
 
-    // 투명한 PNG/WebP도 흰 바탕 위에 깔아 JPEG로 인코딩한다. (PNG는 품질 인자가 무시돼 몇 MB가 될 수 있음)
-    function encodeCanvasJpeg(img, w, h, maxSide, quality) {
+    function canvasToBlob(canvas, type, quality) {
+      return new Promise((resolve) => {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => resolve(blob || null), type, quality);
+          return;
+        }
+        try {
+          const dataUrl = canvas.toDataURL(type, quality);
+          const bin = atob(dataUrl.split(",")[1] || "");
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          resolve(new Blob([arr], { type }));
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    // 첨부 파일을 업로드할 Blob으로 준비한다. (일반 사진: 긴 변 1200px JPEG로 축소 / GIF: 원본 유지)
+    async function prepareImageBlob(file) {
+      const type = String(file.type || "").toLowerCase();
+      const isGif = type === "image/gif" || /\.gif$/i.test(file.name || "");
+      if (isGif) {
+        // GIF는 애니메이션을 살리려고 원본을 그대로 올린다. 5MB를 넘으면 거부한다.
+        if (file.size > IMG_GIF_MAX_BYTES) throw imageError("TOO_LARGE_GIF");
+        if (file.size > IMG_MAX_BYTES) throw imageError("TOO_LARGE");
+        return { blob: file, ext: "gif", contentType: "image/gif" };
+      }
+
+      const url = URL.createObjectURL(file);
+      let img = null;
+      try {
+        img = await loadImageFromUrl(url);
+      } catch {
+        img = null;
+      }
+      const w = img ? img.naturalWidth || img.width : 0;
+      const h = img ? img.naturalHeight || img.height : 0;
+      if (!img || !w || !h) {
+        URL.revokeObjectURL(url);
+        // 브라우저가 그림으로 읽지 못하는 형식(HEIC 등)
+        throw imageError("UNSUPPORTED");
+      }
       const longSide = Math.max(w, h);
-      const scale = longSide > maxSide ? maxSide / longSide : 1;
+      const scale = longSide > IMG_MAX_SIDE ? IMG_MAX_SIDE / longSide : 1;
       const cw = Math.max(1, Math.round(w * scale));
       const ch = Math.max(1, Math.round(h * scale));
       const canvas = document.createElement("canvas");
       canvas.width = cw;
       canvas.height = ch;
       const ctx = canvas.getContext("2d");
-      if (!ctx) return "";
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        throw imageError("CONVERT_FAILED");
+      }
+      // 투명한 PNG/WebP도 흰 바탕 위에 깔아 JPEG로 인코딩한다.
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, cw, ch);
       ctx.drawImage(img, 0, 0, cw, ch);
-      const out = canvas.toDataURL("image/jpeg", quality);
-      // 캔버스를 못 쓰는 경우("data:,")는 실패로 본다.
-      if (!out || !/^data:image\/jpeg;base64,/.test(out) || out.length < 64) return "";
-      return out;
+      URL.revokeObjectURL(url);
+      const blob = await canvasToBlob(canvas, "image/jpeg", IMG_JPEG_QUALITY);
+      if (!blob || blob.size < 32) throw imageError("CONVERT_FAILED");
+      if (blob.size > IMG_MAX_BYTES) throw imageError("TOO_LARGE");
+      return { blob, ext: "jpg", contentType: "image/jpeg" };
     }
 
-    // 첨부한 사진을 저장 가능한 크기로 줄인다. 줄이지 못하면 이유를 담아 예외를 던진다.
-    async function compressImageFile(file) {
-      const original = await readFileAsDataUrl(file);
-      if (!original) throw new Error("READ_FAILED");
-      const type = String(file.type || "").toLowerCase();
-      const isGif = type === "image/gif" || /\.gif$/i.test(file.name || "");
-      if (isGif) {
-        // GIF는 애니메이션을 살리려고 원본을 그대로 쓴다. 너무 크면 거부한다.
-        if (original.length <= IMG_GIF_MAX_DATAURL) return original;
-        throw new Error("TOO_LARGE_GIF");
-      }
+    function newImagePath(ext) {
+      const stamp = Date.now().toString(36);
+      const rand = Math.random().toString(36).slice(2, 8);
+      return `post-${stamp}-${rand}.${ext}`;
+    }
 
-      let img = null;
+    // Supabase Storage REST API로 올리고 공개 URL을 돌려준다.
+    async function uploadImageFile(file) {
+      let prepared;
       try {
-        img = await loadImageFromDataUrl(original);
+        prepared = await prepareImageBlob(file);
+      } catch (err) {
+        if (err && err.code) throw err;
+        throw imageError("READ_FAILED");
+      }
+      const { blob, ext, contentType } = prepared;
+      const path = newImagePath(ext);
+      let res;
+      try {
+        res = await fetch(`${SUPABASE_URL}/storage/v1/object/${IMG_BUCKET}/${path}`, {
+          method: "POST",
+          headers: { ...SUPABASE_HEADERS, "Content-Type": contentType },
+          body: blob,
+        });
       } catch {
-        img = null;
+        throw imageError("NETWORK");
       }
-      const w = img ? img.naturalWidth || img.width : 0;
-      const h = img ? img.naturalHeight || img.height : 0;
-
-      if (!img || !w || !h) {
-        // 브라우저가 못 읽는 형식(HEIC 등): 용량이 작을 때만 원본 그대로 올린다.
-        if (original.length <= IMG_MAX_DATAURL) return original;
-        throw new Error("UNSUPPORTED_LARGE");
-      }
-
-      const longSide = Math.max(w, h);
-      const isPlain = /^image\/(jpeg|jpg|png|webp)$/.test(type);
-      // 이미 작고 가벼운 사진은 화질을 그대로 둔다.
-      if (longSide <= IMG_MAX_SIDE && file.size <= IMG_SKIP_BYTES && original.length <= IMG_MAX_DATAURL && isPlain) {
-        return original;
-      }
-
-      // 긴 변 800px에서 시작해, 목표 용량 이하가 될 때까지 품질과 크기를 단계적으로 낮춘다.
-      const sideSteps = [IMG_MAX_SIDE, 700, 600, 500, 400];
-      const qualitySteps = [0.8, 0.72, 0.64, 0.55, 0.45];
-      let best = "";
-      for (const side of sideSteps) {
-        for (const q of qualitySteps) {
-          const out = encodeCanvasJpeg(img, w, h, side, q);
-          if (!out) continue;
-          if (!best || out.length < best.length) best = out;
-          if (out.length <= IMG_MAX_DATAURL) return out;
+      let body = null;
+      try {
+        body = await res.json();
+      } catch {}
+      if (!res.ok) {
+        const serverMsg = (body && (body.message || body.error)) || "";
+        const serverCode = body && body.statusCode ? String(body.statusCode) : "";
+        if (res.status === 413 || serverCode === "413" || /maximum allowed size|too large/i.test(serverMsg)) {
+          throw imageError("TOO_LARGE", `HTTP ${res.status} ${serverMsg}`);
         }
+        if (res.status === 415 || /mime type/i.test(serverMsg)) {
+          throw imageError("UNSUPPORTED", `HTTP ${res.status} ${serverMsg}`);
+        }
+        throw imageError("UPLOAD_FAILED", `HTTP ${res.status}${serverMsg ? " " + serverMsg : ""}`);
       }
-      if (best && best.length <= IMG_MAX_DATAURL) return best;
-      if (original.length <= IMG_MAX_DATAURL && (!best || original.length < best.length)) return original;
-      throw new Error("TOO_LARGE");
-    }
-
-    // 저장 중 서버 시간 초과가 나면 사진을 더 작게 줄여 한 번 더 시도한다.
-    async function shrinkDataUrl(dataUrl, side, quality) {
-      try {
-        const img = await loadImageFromDataUrl(dataUrl);
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        if (!w || !h) return dataUrl;
-        return encodeCanvasJpeg(img, w, h, side, quality) || dataUrl;
-      } catch {
-        return dataUrl;
-      }
+      return `${SUPABASE_URL}/storage/v1/object/public/${IMG_BUCKET}/${path}`;
     }
 
     function imageErrorText(err) {
-      const m = err && err.message;
-      if (m === "READ_FAILED") return "사진 파일을 읽지 못했어요. 다른 사진으로 다시 선택해 주세요.";
-      if (m === "TOO_LARGE_GIF") return "GIF가 너무 커서 올리지 못했어요(약 1MB 이하). 다른 사진으로 시도해 주세요.";
-      if (m === "UNSUPPORTED_LARGE") return "이 형식의 사진은 브라우저에서 줄일 수 없어요. JPG·PNG로 바꿔 올려 주세요.";
-      return "사진이 너무 커서 줄이지 못했어요. 다른 사진으로 시도해 주세요.";
+      const code = err && err.code;
+      const detail = err && err.message && /^HTTP \d+/.test(err.message) ? err.message : "";
+      if (code === "READ_FAILED") return "사진 파일을 읽지 못했어요. 다른 사진으로 다시 선택해 주세요.";
+      if (code === "TOO_LARGE_GIF") return "GIF가 5MB를 넘어 올리지 못했어요. 5MB 이하의 GIF로 다시 선택해 주세요.";
+      if (code === "TOO_LARGE") return "사진 용량이 너무 커서 올리지 못했어요. 더 작은 사진으로 다시 시도해 주세요.";
+      if (code === "UNSUPPORTED") return "이 형식의 사진은 올릴 수 없어요. JPG·PNG·WebP·GIF로 다시 선택해 주세요.";
+      if (code === "CONVERT_FAILED") return "사진을 변환하지 못했어요. 다른 사진으로 다시 시도해 주세요.";
+      if (code === "NETWORK") return "인터넷 연결이 끊겼거나 느려요. 연결을 확인하고 다시 시도해 주세요.";
+      if (code === "UPLOAD_FAILED") return `사진 업로드에 실패했어요${detail ? ` (${detail})` : ""}. 잠시 뒤 다시 시도해 주세요.`;
+      return "사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.";
     }
 
     document.getElementById("createForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const form = e.target;
-      const submitBtn = form.querySelector("button[type=submit]");
       const file = document.getElementById("fImgFile").files[0];
-      let imgData = document.getElementById("fImgUrl").value.trim();
-      if (file) {
-        const btnLabel = submitBtn.textContent;
-        submitBtn.disabled = true;
-        submitBtn.textContent = "사진 줄이는 중...";
-        try {
-          imgData = await compressImageFile(file);
-        } catch (err) {
-          // 사진을 골랐는데 줄이지 못하면 사진 없이 올리지 않고 이유를 알려준다.
-          submitBtn.disabled = false;
-          submitBtn.textContent = btnLabel;
-          toast(imageErrorText(err), 4500);
-          return;
-        }
-        submitBtn.disabled = false;
-        submitBtn.textContent = btnLabel;
-      }
-      if (!imgData) imgData = editingImg || ""; // 수정할 때는 기존 사진을 그대로 둔다
-
       const pick = document.querySelector("#fBoardPicker button.active");
       const data = {
         board: pick && pick.dataset.board === "changsay" ? "changsay" : "humor",
@@ -2802,7 +2809,7 @@
         title: document.getElementById("fTitle").value.trim(),
         body: document.getElementById("fBody").value.trim(),
         url: document.getElementById("fUrl").value.trim(),
-        img: imgData,
+        img: document.getElementById("fImgUrl").value.trim(),
         imgPos: getImgPosPick(),
         tags: document
           .getElementById("fTags")
@@ -2814,50 +2821,49 @@
       if (!data.cat) data.cat = data.board === "changsay" ? "changsay" : "humor";
 
       // 저장은 DB(RPC)에 직접 한다. 입력한 내용은 실패해도 모달에 그대로 남는다.
+      // 사진 파일은 Storage에 올린 뒤 공개 URL만 저장한다. 업로드에 실패하면 사진 없이 저장하지 않고 이유를 알려준다.
       guardAdmin(async () => {
-        await doSavePost(data);
+        await doSavePost(data, file);
       });
     });
 
     // 게시판 글 저장(신규·수정). PIN은 callRpc가 세션에서 꺼내 함께 보낸다.
-    async function doSavePost(data) {
+    async function doSavePost(data, file) {
       const wasEditing = !!editingId;
       const existing = wasEditing ? posts.find((p) => p.id === editingId) : null;
       const id = editingId || `post-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-      const payload = {
-        p_id: id,
-        p_board: data.board,
-        p_cat: data.cat,
-        p_title: data.title,
-        p_body: data.body,
-        p_url: data.url || null,
-        p_image: data.img || null,
-        p_image_pos: data.imgPos === "bottom" ? "bottom" : "top",
-        p_tags: data.tags,
-        p_fav: existing ? !!existing.starred : false,
-        p_created_at: wasEditing ? editingIso : null,
-      };
-
       const submitBtn = document.getElementById("createSubmit");
       submitBtn.disabled = true;
-      submitBtn.textContent = "저장 중...";
       try {
-        let row;
-        try {
-          row = await callRpc("upsert_post_with_pin", payload);
-        } catch (err) {
-          // 서버가 시간 초과로 거부했고 사진이 붙어 있으면, 더 작게 줄여서 한 번만 다시 시도한다.
-          const canShrink =
-            err &&
-            err.code === "TIMEOUT" &&
-            payload.p_image &&
-            payload.p_image.length > 120000 &&
-            /^data:image\/(jpeg|png|webp);base64,/i.test(payload.p_image);
-          if (!canShrink) throw err;
-          submitBtn.textContent = "사진을 더 줄여 다시 저장 중...";
-          payload.p_image = await shrinkDataUrl(payload.p_image, 500, 0.55);
-          row = await callRpc("upsert_post_with_pin", payload);
+        let imgUrl = data.img || "";
+        if (file) {
+          submitBtn.textContent = "사진 올리는 중...";
+          try {
+            imgUrl = await uploadImageFile(file);
+          } catch (err) {
+            // 사진을 골랐는데 올리지 못하면 사진 없이 저장하지 않고 이유를 알려준다.
+            toast(imageErrorText(err), 4500);
+            return;
+          }
         }
+        if (!imgUrl) imgUrl = editingImg || ""; // 수정할 때는 기존 사진을 그대로 둔다
+
+        const payload = {
+          p_id: id,
+          p_board: data.board,
+          p_cat: data.cat,
+          p_title: data.title,
+          p_body: data.body,
+          p_url: data.url || null,
+          p_image: imgUrl || null,
+          p_image_pos: data.imgPos === "bottom" ? "bottom" : "top",
+          p_tags: data.tags,
+          p_fav: existing ? !!existing.starred : false,
+          p_created_at: wasEditing ? editingIso : null,
+        };
+
+        submitBtn.textContent = "저장 중...";
+        const row = await callRpc("upsert_post_with_pin", payload);
         if (row && row.id) {
           remoteRows = [row, ...remoteRows.filter((r) => r.id !== row.id)];
           remoteIds.add(row.id);
