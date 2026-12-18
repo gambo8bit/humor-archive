@@ -990,6 +990,24 @@
       border-color: rgba(251, 191, 36, 0.55);
       background: var(--gold-soft);
     }
+    .img-pos-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .img-pos-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .img-pos-picker { flex: 1 1 auto; min-width: 0; }
+    .board-picker button[data-pos="bottom"].active {
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+    }
 
     /* =========================================================
        모바일 최적화 (좁은 화면 = 엄지 손가락 기준)
@@ -1455,7 +1473,14 @@
           <label for="fImgFile">이미지 첨부 (선택 · 파일 또는 URL)</label>
           <input id="fImgUrl" type="url" placeholder="이미지 주소 https://..." style="margin-bottom:6px" />
           <input id="fImgFile" type="file" accept="image/*" />
-          <p class="field-hint">큰 사진은 저장할 때 자동으로 줄여요(긴 변 1000px·JPEG). GIF는 움직이는 그대로 원본이 들어갑니다.</p>
+          <div class="img-pos-row">
+            <span class="img-pos-label" id="fImgPosLabel">사진 배치</span>
+            <div class="board-picker img-pos-picker" id="fImgPosPicker" role="group" aria-labelledby="fImgPosLabel">
+              <button type="button" data-pos="top" class="active" aria-pressed="true">⬆️ 상단</button>
+              <button type="button" data-pos="bottom" aria-pressed="false">⬇️ 하단</button>
+            </div>
+          </div>
+          <p class="field-hint">큰 사진은 저장할 때 자동으로 줄여요(긴 변 800px·JPEG, PNG·WebP도 용량이 크면 JPEG로). GIF는 움직이는 그대로 원본이 들어갑니다(약 1MB 이하).</p>
         </div>
         <div class="field">
           <label for="fTags">태그 (쉼표로 구분)</label>
@@ -1806,6 +1831,11 @@
       return isNaN(d.getTime()) ? null : d.toISOString();
     }
 
+    // 사진 배치 위치: 'top'(본문 위, 기본) 또는 'bottom'(본문·링크 아래)
+    function imgPosOf(p) {
+      return p && p.imgPos === "bottom" ? "bottom" : "top";
+    }
+
     function rowToPost(r) {
       const board = r.board === "changsay" ? "changsay" : "humor";
       return {
@@ -1816,6 +1846,7 @@
         body: r.body || "",
         url: r.url || "",
         img: r.image || "",
+        imgPos: r.image_pos === "bottom" ? "bottom" : "top",
         tags: Array.isArray(r.tags) ? r.tags : [],
         likes: Number.isFinite(r.lol) ? r.lol : 0,
         starred: !!r.fav,
@@ -1941,21 +1972,44 @@
         err.code = "INVALID_PIN";
         throw err;
       }
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
-        method: "POST",
-        headers: { ...SUPABASE_HEADERS, "Content-Type": "application/json" },
-        body: JSON.stringify({ [PIN_FIELD]: pin, ...payload }),
-      });
+      let res;
+      try {
+        res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+          method: "POST",
+          headers: { ...SUPABASE_HEADERS, "Content-Type": "application/json" },
+          body: JSON.stringify({ [PIN_FIELD]: pin, ...payload }),
+        });
+      } catch {
+        const err = new Error("인터넷 연결이 끊겼거나 느려요. 연결을 확인하고 다시 시도해 주세요.");
+        err.code = "NETWORK";
+        throw err;
+      }
       let body = null;
       try {
         body = await res.json();
       } catch {}
       if (!res.ok) {
-        const err = new Error((body && body.message) || `요청 실패 (${res.status})`);
-        err.code = body && body.message === "INVALID_PIN" ? "INVALID_PIN" : "RPC_FAILED";
+        const serverMsg = (body && (body.message || body.msg)) || "";
+        const serverCode = body && body.code ? String(body.code) : "";
+        const err = new Error(serverMsg || `요청 실패 (${res.status})`);
+        err.status = res.status;
+        if (serverMsg === "INVALID_PIN") err.code = "INVALID_PIN";
+        else if (serverCode === "57014" || /statement timeout/i.test(serverMsg)) err.code = "TIMEOUT";
+        else if (res.status === 413 || /payload too large|entity too large/i.test(serverMsg)) err.code = "TOO_LARGE";
+        else err.code = "RPC_FAILED";
         throw err;
       }
       return body;
+    }
+
+    // 서버가 시간 초과·용량 초과로 거부했을 때 원인을 분명하게 알려준다.
+    function rpcErrorText(err) {
+      const code = err && err.code;
+      if (code === "TIMEOUT") return "사진이 커서 저장 시간을 넘겼어요. 사진을 조금 더 작게 줄여 다시 시도해 주세요.";
+      if (code === "TOO_LARGE") return "사진 용량이 너무 커서 저장하지 못했어요. 더 작은 사진으로 다시 시도해 주세요.";
+      if (code === "NETWORK") return "인터넷 연결이 끊겼거나 느려요. 연결을 확인하고 다시 시도해 주세요.";
+      if (code === "RPC_FAILED") return "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+      return (err && err.message) || "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
     }
 
     // PIN이 없으면 핀 입력 모달을 띄우고, 있으면 바로 실행한다. PIN이 틀렸다는 응답이 오면 다시 묻는다.
@@ -1973,11 +2027,7 @@
             openPinModal(() => guardAdmin(perform));
             document.getElementById("pinError").textContent = "핀번호가 맞지 않아요.";
           } else {
-            const msg =
-              err && err.code === "RPC_FAILED"
-                ? "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."
-                : (err && err.message) || "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
-            toast(msg);
+            toast(rpcErrorText(err), 4500);
           }
         });
     }
@@ -1988,11 +2038,12 @@
       if (!silent) toast("관리자 모드를 잠갔어요.");
     }
 
-    function toast(msg) {
+    function toast(msg, ms) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => el.classList.remove("show"), ms || 1800);
     }
 
     function catLabel(id) {
@@ -2259,17 +2310,22 @@
         return;
       }
       grid.innerHTML = list
-        .map(
-          (p) => `
+        .map((p) => {
+          const imgTag = p.img
+            ? `<img class="post-img" src="${escapeHtml(p.img)}" alt="" data-open="${p.id}" />`
+            : "";
+          const imgOnTop = imgPosOf(p) === "top";
+          return `
           <article class="post" data-id="${p.id}">
             <div class="post-head">
               <span class="post-head-left">${catChipHtml(p)}</span>
               <span>${p.createdAt || ""}</span>
             </div>
             <h3 class="post-title" data-open="${p.id}">${escapeHtml(p.title)}</h3>
-            ${p.img ? `<img class="post-img" src="${escapeHtml(p.img)}" alt="" data-open="${p.id}" />` : ""}
+            ${imgOnTop ? imgTag : ""}
             ${p.body ? `<p class="post-body" data-open="${p.id}">${escapeHtml(p.body)}</p>` : ""}
             ${p.url ? `<a class="post-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">🔗 ${escapeHtml(p.url)}</a>` : ""}
+            ${imgOnTop ? "" : imgTag}
             ${(p.tags || []).length ? `<div class="post-tags">${p.tags.map((t) => `<span class="post-tag">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
             <div class="post-foot">
               <div>
@@ -2282,8 +2338,8 @@
                 <button class="icon-btn" data-del="${p.id}" type="button">삭제</button>
               </div>
             </div>
-          </article>`
-        )
+          </article>`;
+        })
         .join("");
     }
 
@@ -2390,6 +2446,15 @@
 
     function openDetail(p) {
       const box = document.getElementById("detailBody");
+      const imgOnTop = imgPosOf(p) === "top";
+      const imgHtmlTop =
+        p.img && imgOnTop
+          ? `<img src="${escapeHtml(p.img)}" alt="" style="width:100%; border-radius:12px; margin-bottom:12px;" />`
+          : "";
+      const imgHtmlBottom =
+        p.img && !imgOnTop
+          ? `<img src="${escapeHtml(p.img)}" alt="" style="width:100%; border-radius:12px; margin:12px 0;" />`
+          : "";
       box.innerHTML = `
         <div class="modal-head">
           <span class="post-head-left">${catChipHtml(p)}</span>
@@ -2397,9 +2462,10 @@
         </div>
         <h2 style="margin:0 0 8px; font-size:20px;">${escapeHtml(p.title)}</h2>
         <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">${p.createdAt || ""}</div>
-        ${p.img ? `<img src="${escapeHtml(p.img)}" style="width:100%; border-radius:12px; margin-bottom:12px;" />` : ""}
+        ${imgHtmlTop}
         <div style="white-space:pre-wrap; word-break:break-word; margin-bottom:12px;">${escapeHtml(p.body)}</div>
         ${p.url ? `<a class="post-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" style="margin-bottom:12px;">🔗 ${escapeHtml(p.url)}</a>` : ""}
+        ${imgHtmlBottom}
         <div class="post-tags">${(p.tags || []).map((t) => `<span class="post-tag">#${escapeHtml(t)}</span>`).join("")}</div>
         <div class="detail-actions">
           <button class="btn" id="editPostBtn" type="button">✏️ 수정</button>
@@ -2480,6 +2546,20 @@
       fillCatOptions(b, selectedCat || (b === "changsay" ? "changsay" : "humor"));
     }
 
+    function setImgPosPick(pos) {
+      const v = pos === "bottom" ? "bottom" : "top";
+      document.querySelectorAll("#fImgPosPicker button").forEach((btn) => {
+        const on = btn.dataset.pos === v;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    function getImgPosPick() {
+      const on = document.querySelector("#fImgPosPicker button.active");
+      return on && on.dataset.pos === "bottom" ? "bottom" : "top";
+    }
+
     function openCreateModal(board) {
       editingId = null;
       editingIso = null;
@@ -2488,6 +2568,7 @@
       document.querySelector("#createModal .modal-head h2").textContent = "새 글 저장";
       document.getElementById("createSubmit").textContent = "게시판에 올리기";
       setBoardPick(board === "changsay" ? "changsay" : "humor", null);
+      setImgPosPick("top");
       document.getElementById("createModal").classList.add("open");
       setTimeout(() => {
         const el = document.getElementById("fTitle");
@@ -2509,6 +2590,7 @@
       document.querySelector("#createModal .modal-head h2").textContent = "글 수정";
       document.getElementById("createSubmit").textContent = "수정 저장";
       setBoardPick(boardOf(p), p.cat);
+      setImgPosPick(imgPosOf(p));
       document.getElementById("createModal").classList.add("open");
     }
 
@@ -2535,6 +2617,12 @@
       const btn = e.target.closest("[data-board]");
       if (!btn) return;
       setBoardPick(btn.dataset.board, null);
+    });
+
+    document.getElementById("fImgPosPicker").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pos]");
+      if (!btn) return;
+      setImgPosPick(btn.dataset.pos);
     });
 
     [document.getElementById("createModal"), document.getElementById("detailModal"), document.getElementById("pinModal")].forEach((m) => {
@@ -2564,16 +2652,20 @@
       toast("삭제했어요.");
     }
 
-    const IMG_MAX_SIDE = 1000;
-    const IMG_QUALITY = 0.78;
-    const IMG_SKIP_BYTES = 350 * 1024;
+    // 사진은 긴 변 800px 이하·JPEG로 통일해서 줄이고, data URL 길이도 상한 안에 확실히 들어오게 한다.
+    // (DB의 RPC가 큰 본문에서 statement timeout에 걸려 저장이 실패하는 것을 막기 위함)
+    const IMG_MAX_SIDE = 800;
+    const IMG_MAX_DATAURL = 900000;      // 약 660KB 원본 상당 — 저장이 2초 안팎으로 끝나는 크기
+    const IMG_GIF_MAX_DATAURL = 1500000; // GIF는 움직이는 그대로(약 1.1MB까지)
+    const IMG_SKIP_BYTES = 150 * 1024;
 
     function readFileAsDataUrl(file) {
-      return new Promise((resolve) => {
-        if (!file) return resolve("");
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error("READ_FAILED"));
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => resolve("");
+        reader.onerror = () => reject(new Error("READ_FAILED"));
+        reader.onabort = () => reject(new Error("READ_FAILED"));
         reader.readAsDataURL(file);
       });
     }
@@ -2587,52 +2679,96 @@
       });
     }
 
-    // 첨부한 사진을 긴 변 1000px·JPEG(품질 0.78)로 줄여 저장 용량을 크게 아낀다.
-    // 이미 작은 사진과 GIF는 원본을 그대로 쓴다.
+    // 투명한 PNG/WebP도 흰 바탕 위에 깔아 JPEG로 인코딩한다. (PNG는 품질 인자가 무시돼 몇 MB가 될 수 있음)
+    function encodeCanvasJpeg(img, w, h, maxSide, quality) {
+      const longSide = Math.max(w, h);
+      const scale = longSide > maxSide ? maxSide / longSide : 1;
+      const cw = Math.max(1, Math.round(w * scale));
+      const ch = Math.max(1, Math.round(h * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return "";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+      const out = canvas.toDataURL("image/jpeg", quality);
+      // 캔버스를 못 쓰는 경우("data:,")는 실패로 본다.
+      if (!out || !/^data:image\/jpeg;base64,/.test(out) || out.length < 64) return "";
+      return out;
+    }
+
+    // 첨부한 사진을 저장 가능한 크기로 줄인다. 줄이지 못하면 이유를 담아 예외를 던진다.
     async function compressImageFile(file) {
       const original = await readFileAsDataUrl(file);
-      if (!original) return "";
+      if (!original) throw new Error("READ_FAILED");
       const type = String(file.type || "").toLowerCase();
-      if (type === "image/gif" || /\.gif$/i.test(file.name || "")) return original;
+      const isGif = type === "image/gif" || /\.gif$/i.test(file.name || "");
+      if (isGif) {
+        // GIF는 애니메이션을 살리려고 원본을 그대로 쓴다. 너무 크면 거부한다.
+        if (original.length <= IMG_GIF_MAX_DATAURL) return original;
+        throw new Error("TOO_LARGE_GIF");
+      }
 
+      let img = null;
       try {
-        const img = await loadImageFromDataUrl(original);
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        if (!w || !h) return original;
-
-        const longSide = Math.max(w, h);
-        // 이미 충분히 작고 가벼우면 다시 인코딩하지 않는다.
-        if (longSide <= IMG_MAX_SIDE && file.size <= IMG_SKIP_BYTES) return original;
-
-        const scale = longSide > IMG_MAX_SIDE ? IMG_MAX_SIDE / longSide : 1;
-        const cw = Math.max(1, Math.round(w * scale));
-        const ch = Math.max(1, Math.round(h * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = cw;
-        canvas.height = ch;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return original;
-
-        const keepAlpha = type === "image/png" || type === "image/webp";
-        if (keepAlpha) {
-          ctx.clearRect(0, 0, cw, ch);
-        } else {
-          // 투명한 부분이 검게 나오지 않도록 흰 배경을 깐다.
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, cw, ch);
-        }
-        ctx.drawImage(img, 0, 0, cw, ch);
-
-        const out = keepAlpha
-          ? canvas.toDataURL(type, IMG_QUALITY)
-          : canvas.toDataURL("image/jpeg", IMG_QUALITY);
-        // 압축본이 원본보다 크면(이미 잘 압축된 파일 등) 원본을 쓴다.
-        if (!out || out.length >= original.length) return original;
-        return out;
+        img = await loadImageFromDataUrl(original);
       } catch {
+        img = null;
+      }
+      const w = img ? img.naturalWidth || img.width : 0;
+      const h = img ? img.naturalHeight || img.height : 0;
+
+      if (!img || !w || !h) {
+        // 브라우저가 못 읽는 형식(HEIC 등): 용량이 작을 때만 원본 그대로 올린다.
+        if (original.length <= IMG_MAX_DATAURL) return original;
+        throw new Error("UNSUPPORTED_LARGE");
+      }
+
+      const longSide = Math.max(w, h);
+      const isPlain = /^image\/(jpeg|jpg|png|webp)$/.test(type);
+      // 이미 작고 가벼운 사진은 화질을 그대로 둔다.
+      if (longSide <= IMG_MAX_SIDE && file.size <= IMG_SKIP_BYTES && original.length <= IMG_MAX_DATAURL && isPlain) {
         return original;
       }
+
+      // 긴 변 800px에서 시작해, 목표 용량 이하가 될 때까지 품질과 크기를 단계적으로 낮춘다.
+      const sideSteps = [IMG_MAX_SIDE, 700, 600, 500, 400];
+      const qualitySteps = [0.8, 0.72, 0.64, 0.55, 0.45];
+      let best = "";
+      for (const side of sideSteps) {
+        for (const q of qualitySteps) {
+          const out = encodeCanvasJpeg(img, w, h, side, q);
+          if (!out) continue;
+          if (!best || out.length < best.length) best = out;
+          if (out.length <= IMG_MAX_DATAURL) return out;
+        }
+      }
+      if (best && best.length <= IMG_MAX_DATAURL) return best;
+      if (original.length <= IMG_MAX_DATAURL && (!best || original.length < best.length)) return original;
+      throw new Error("TOO_LARGE");
+    }
+
+    // 저장 중 서버 시간 초과가 나면 사진을 더 작게 줄여 한 번 더 시도한다.
+    async function shrinkDataUrl(dataUrl, side, quality) {
+      try {
+        const img = await loadImageFromDataUrl(dataUrl);
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return dataUrl;
+        return encodeCanvasJpeg(img, w, h, side, quality) || dataUrl;
+      } catch {
+        return dataUrl;
+      }
+    }
+
+    function imageErrorText(err) {
+      const m = err && err.message;
+      if (m === "READ_FAILED") return "사진 파일을 읽지 못했어요. 다른 사진으로 다시 선택해 주세요.";
+      if (m === "TOO_LARGE_GIF") return "GIF가 너무 커서 올리지 못했어요(약 1MB 이하). 다른 사진으로 시도해 주세요.";
+      if (m === "UNSUPPORTED_LARGE") return "이 형식의 사진은 브라우저에서 줄일 수 없어요. JPG·PNG로 바꿔 올려 주세요.";
+      return "사진이 너무 커서 줄이지 못했어요. 다른 사진으로 시도해 주세요.";
     }
 
     document.getElementById("createForm").addEventListener("submit", async (e) => {
@@ -2647,10 +2783,15 @@
         submitBtn.textContent = "사진 줄이는 중...";
         try {
           imgData = await compressImageFile(file);
-        } finally {
+        } catch (err) {
+          // 사진을 골랐는데 줄이지 못하면 사진 없이 올리지 않고 이유를 알려준다.
           submitBtn.disabled = false;
           submitBtn.textContent = btnLabel;
+          toast(imageErrorText(err), 4500);
+          return;
         }
+        submitBtn.disabled = false;
+        submitBtn.textContent = btnLabel;
       }
       if (!imgData) imgData = editingImg || ""; // 수정할 때는 기존 사진을 그대로 둔다
 
@@ -2662,6 +2803,7 @@
         body: document.getElementById("fBody").value.trim(),
         url: document.getElementById("fUrl").value.trim(),
         img: imgData,
+        imgPos: getImgPosPick(),
         tags: document
           .getElementById("fTags")
           .value.split(",")
@@ -2690,6 +2832,7 @@
         p_body: data.body,
         p_url: data.url || null,
         p_image: data.img || null,
+        p_image_pos: data.imgPos === "bottom" ? "bottom" : "top",
         p_tags: data.tags,
         p_fav: existing ? !!existing.starred : false,
         p_created_at: wasEditing ? editingIso : null,
@@ -2699,7 +2842,22 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "저장 중...";
       try {
-        const row = await callRpc("upsert_post_with_pin", payload);
+        let row;
+        try {
+          row = await callRpc("upsert_post_with_pin", payload);
+        } catch (err) {
+          // 서버가 시간 초과로 거부했고 사진이 붙어 있으면, 더 작게 줄여서 한 번만 다시 시도한다.
+          const canShrink =
+            err &&
+            err.code === "TIMEOUT" &&
+            payload.p_image &&
+            payload.p_image.length > 120000 &&
+            /^data:image\/(jpeg|png|webp);base64,/i.test(payload.p_image);
+          if (!canShrink) throw err;
+          submitBtn.textContent = "사진을 더 줄여 다시 저장 중...";
+          payload.p_image = await shrinkDataUrl(payload.p_image, 500, 0.55);
+          row = await callRpc("upsert_post_with_pin", payload);
+        }
         if (row && row.id) {
           remoteRows = [row, ...remoteRows.filter((r) => r.id !== row.id)];
           remoteIds.add(row.id);
